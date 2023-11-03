@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,11 @@ export default function MainScreen(props) {
     loading: true,
     focusListener: null,
   });
+
+  useEffect(() => {
+    getData();
+    console.log("triggggsdmfnbsdfksjbf")
+  }, [])
   useFocusEffect(
     React.useCallback(() => {
       getData();
@@ -35,10 +40,11 @@ export default function MainScreen(props) {
     try {
       const allTracks = await AsyncStorage.getItem('allTracks');
       let allTracksParse = JSON.parse(allTracks);
-      console.log('allTracksParse', allTracksParse);
-      allTracksParse = [];
-      if (!(allTracksParse < 0)) {
+      console.log('allTracksParse is here:', allTracksParse.length);
+      if (allTracksParse.length > 0) {
+        console.log("GOt here")
         setState({
+            ...state,
           allTracks: allTracksParse,
           loading: false,
         });
@@ -57,6 +63,7 @@ export default function MainScreen(props) {
       alert(err);
     }
   };
+  console.log("state", state)
 
   const tracksBlocks = () => {
     let returnTracks = [];

@@ -3,6 +3,7 @@ import {
     View,
     Text,
     SafeAreaView,
+    ScrollView,
     Image,
     ImageBackground,
     TouchableOpacity,
@@ -11,20 +12,21 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import AppComponent from '../AppComponent';
+// import AppComponent from '../AppComponent';
 import LoaderScreen from '../Components/LoaderScreen';
-import AppHeader from '../Components/AppHeader';
+// import AppHeader from '../Components/AppHeader';
+import {useFocusEffect} from '@react-navigation/native';
 
-import {ScrollView} from '@react-navigation/native';
-import objToQueryString from '../functions/objToQueryString';
+// import {ScrollView} from '@react-navigation/native';
+// import objToQueryString from '../functions/objToQueryString';
 import MainScreenStyle from "../Main/Style/MainScreenStyle";
 import TrackerScreenStyle from "./Style/TrackerScreenStyle";
 import AddTrackerStyle from "./Style/AddTrackerStyle";
 
 const GLOBALS = require('../settings/Globals');
 
-export default class AddTracker extends AppComponent {
-    state = {
+export default function AddTracker (props){
+    const [state, setState] = React.useState({
         allTracks: [],
         track: {
             id: 0,
@@ -36,63 +38,67 @@ export default class AddTracker extends AppComponent {
         idCount: 0,
         selectedPlanOption: '',
         loading: true,
-    };
+    });
 
-    componentDidMount() {
-        const { navigation } = this.props;
-        this.focusListener = navigation.addListener('didFocus', () => {
-            this.setState({loading: true});
-            this.idCount();
-        });
-    }
+    useFocusEffect(
+        React.useCallback(() => {
+          idCount();
+          state.focusListener = null;
+        //   return () => props.navigation.goBack();
+        }, [props]),
+        
+      );
 
-    componentWillUnmount() {
-        this.focusListener.remove();
-    }
 
-    idCount = async() => {
+    const idCount = async() => {
         try{
             const idCount = await AsyncStorage.getItem('idCount');
             let idCountParse = Number(idCount);
             const allTracks = await AsyncStorage.getItem('allTracks');
             let allTracksParse = JSON.parse(allTracks);
-
-            if(idCountParse != null && idCountParse != 'undefined'){
-                this.setState({
+            if(idCountParse && idCountParse != 'undefined'){
+                setState({
+                    ...state,
                     idCount: idCountParse,
                     allTracks: allTracksParse,
                     loading: false,
                 });
             }
+            setState({
+                ...state,
+                loading: false,
+            });
 
         } catch (err){
             alert(err);
         }
     };
 
-    addTrack = async() => {
-        if(this.state.track.title != '' && this.state.track.selectedPlan != ''){
+    const addTrack = async() => {
+        if(state.track.title != '' && state.track.selectedPlan != ''){
             try{
-                let ids = this.state.idCount;
+                let ids = state.idCount;
                 ids += 1;
 
-                let track = this.state.track;
+                let track = state.track;
                 track.id = ids;
-                this.setState({
+                setState({
+                    ...state,
                     track: track,
                 });
 
                 let allTracks;
-                allTracks = this.state.allTracks;
-                allTracks.push(this.state.track);
-                this.setState({
+                allTracks = state.allTracks;
+                allTracks.push(state.track);
+                setState({
+                    ...state,
                     allTracks: allTracks,
                 });
 
                 await AsyncStorage.setItem('allTracks', JSON.stringify(allTracks));
                 await AsyncStorage.setItem('idCount', JSON.stringify(ids));
-                this.idCount();
-                this.props.navigation.navigate('MainScreen');
+                idCount();
+                props.navigation.navigate('MainScreen');
             } catch(err){
                 alert(err);
             }
@@ -107,7 +113,7 @@ export default class AddTracker extends AppComponent {
         }
     };
 
-    planOptions = () => {
+    const planOptions = () => {
         let returnPlanOptions = [];
         let planOptions = [
             {
@@ -124,7 +130,7 @@ export default class AddTracker extends AppComponent {
         planOptions.forEach((item)=>{
             let styleCheck;
             let styleButton;
-            if(this.state.track.selectedPlan === item.name){
+            if(state.track.selectedPlan === item.name){
                 styleCheck = [AddTrackerStyle.checkPlan,AddTrackerStyle.selectedCheckPlan];
                 styleButton = [AddTrackerStyle.checkButton,AddTrackerStyle.selectedCheckButton];
             } else{
@@ -135,9 +141,10 @@ export default class AddTracker extends AppComponent {
                 <TouchableOpacity
                     style={styleButton}
                     onPress={()=>{
-                        let track = this.state.track;
+                        let track = state.track;
                         track.selectedPlan = item.name;
-                        this.setState({
+                        setState({
+                            ...state,
                             track: track
                         });
                     }}
@@ -152,49 +159,48 @@ export default class AddTracker extends AppComponent {
     };
 
     renderPage = () => {
-        if(this.state.loading === true){
+        if(state.loading === true){
             return <LoaderScreen text="Loading..."/>;
         } else{
             return(
                 <View style={MainScreenStyle.body}>
                     <SafeAreaView style={TrackerScreenStyle.headerContainer}>
-                        <TouchableOpacity style={TrackerScreenStyle.backButton} onPress={()=> this.props.navigation.navigate('MainScreen')}>
+                        <TouchableOpacity style={TrackerScreenStyle.backButton} onPress={()=> props.navigation.navigate('MainScreen')}>
                             <Image source={require('../../assets/back.png')} style={TrackerScreenStyle.imageBack} />
                         </TouchableOpacity>
                         <View style={TrackerScreenStyle.trackTitle}>
                             <Text style={TrackerScreenStyle.trackTitleText}>Your habit</Text>
                         </View>
                     </SafeAreaView>
-                    <ScrollView style={AddTrackerStyle.block} keyboardShouldPersistTaps='always'>
+                    <ScrollView style={AddTrackerStyle.block} >
+                    {/* keyboardShouldPersistTaps='always' */}
                         <View style={{marginBottom:30}}>
                             <TextInput
                                 style={AddTrackerStyle.inputTrackTitle}
                                 placeholder={'Track Name'}
                                 placeholderTextColor = {'rgba(255,255,255,0.6)'}
-                                value={this.state.track.title}
+                                value={state.track.title}
                                 onChangeText={(text)=> {
-                                    let track = this.state.track;
+                                    let track = state.track;
                                     track.title = text;
-                                    this.setState({track: track});
+                                    setState({...state, track: track});
                                 }}
                             />
                         </View>
                         <View>
                             <Text style={AddTrackerStyle.textPlan}>Select your plan</Text>
-                            {this.planOptions()}
+                            {planOptions()}
                         </View>
                     </ScrollView>
                     <SafeAreaView style={AddTrackerStyle.bottomButton}>
-                        <TouchableOpacity style={TrackerScreenStyle.addTrackButton} onPress={()=>this.addTrack()}>
+                        <TouchableOpacity style={TrackerScreenStyle.addTrackButton} onPress={()=>addTrack()}>
                             <Text style={TrackerScreenStyle.actionButtonText}>Make your best</Text>
-                        </TouchableOpacity>
+                        </TouchableOpacity> 
                     </SafeAreaView>
                 </View>
             );
         }
     };
+    return renderPage();
 
-    render() {
-        return this.renderPage();
-    }
 }

@@ -9,7 +9,7 @@ import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import MainScreen from './src/Main/MainScreen';
 import TrackerScreen from './src/Trackify/TrackerScreen';
-
+import AddTracker from './src/Trackify/AddTracker';
 import NavigationService from './src/route/NavigationService';
 import AppRoutingStack from './src/route/AppRoutingStack';
 
@@ -56,7 +56,7 @@ function App(): JSX.Element {
             headerStyle: {backgroundColor: 'tomato'},
           }}>
           <Stack.Screen
-            name="Home"
+            name="MainScreen"
             component={MainScreen}
             options={{
               title: 'Awesome app',
@@ -70,10 +70,10 @@ function App(): JSX.Element {
             }}
           />
           <Stack.Screen
-            name="TrackerScreen"
-            component={TrackerScreen}
+            name="AddTracker"
+            component={AddTracker}
             options={{
-              title: 'Awesome app',
+              title: 'Add new Habit',
             }}
           />
           {/* 
