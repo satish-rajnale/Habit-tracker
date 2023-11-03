@@ -5,9 +5,10 @@
  * @format
  */
 
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import {NavigationContainer} from '@react-navigation/native';
+import {createStackNavigator} from '@react-navigation/stack';
 import MainScreen from './src/Main/MainScreen';
+import TrackerScreen from './src/Trackify/TrackerScreen';
 
 import NavigationService from './src/route/NavigationService';
 import AppRoutingStack from './src/route/AppRoutingStack';
@@ -47,23 +48,35 @@ function App(): JSX.Element {
 
   return (
     <NavigationContainer>
-
-    <Stack.Navigator
-      initialRouteName="Home"
-      screenOptions={{
-        headerMode: 'screen',
-        headerTintColor: 'white',
-        headerStyle: { backgroundColor: 'tomato' },
-      }}
-    >
-      <Stack.Screen
-        name="Home"
-        component={MainScreen}
-        options={{
-          title: 'Awesome app',
-        }}
-      />
-    {/* <SafeAreaView style={backgroundStyle}>
+        <Stack.Navigator
+          initialRouteName="Home"
+          screenOptions={{
+            headerMode: 'screen',
+            headerTintColor: 'white',
+            headerStyle: {backgroundColor: 'tomato'},
+          }}>
+          <Stack.Screen
+            name="Home"
+            component={MainScreen}
+            options={{
+              title: 'Awesome app',
+            }}
+          />
+          <Stack.Screen
+            name="TrackerScreen"
+            component={TrackerScreen}
+            options={{
+              title: 'Awesome app',
+            }}
+          />
+          <Stack.Screen
+            name="TrackerScreen"
+            component={TrackerScreen}
+            options={{
+              title: 'Awesome app',
+            }}
+          />
+          {/* 
       <StatusBar
         barStyle={isDarkMode ? 'light-content' : 'dark-content'}
         backgroundColor={backgroundStyle.backgroundColor}
@@ -80,9 +93,8 @@ function App(): JSX.Element {
         </NavigationContainer>
       </ScrollView>
     </SafeAreaView> */}
-    </Stack.Navigator>
+        </Stack.Navigator>
     </NavigationContainer>
-
   );
 }
 
