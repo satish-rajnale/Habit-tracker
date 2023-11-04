@@ -1,9 +1,10 @@
-import React, {useEffect, Component} from 'react';
+import React, {useEffect, Component, useCallback} from 'react';
 import {
   View,
   Text,
   SafeAreaView,
   Image,
+  ScrollView,
   ImageBackground,
   TouchableOpacity,
   Alert,
@@ -16,7 +17,6 @@ import {LocaleConfig} from 'react-native-calendars';
 import {isWeekend} from 'date-fns';
 import {useFocusEffect} from '@react-navigation/native';
 
-import {ScrollView} from '@react-navigation/native';
 import LoaderScreen from '../Components/LoaderScreen';
 // import objToQueryString from '../functions/objToQueryString';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
@@ -37,45 +37,67 @@ export default function TrackerScreen(props) {
     index: 0,
     loading: true,
   });
-  // useEffect(() => {
-  //     return state.focusListener.remove();
-  // }, [])
 
-  useFocusEffect(
-    React.useCallback(() => {
-      setState({loading: true});
-      getData();
-      LocaleConfig.locales['fr'] = {
-        monthNames: [
-          'January',
-          'February',
-          'March',
-          'April',
-          'May',
-          'June',
-          'July',
-          'August',
-          'September',
-          'October',
-          'November',
-          'December',
-        ],
-        dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
-        dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
-      };
+  useEffect(() => {
+    // setState({...state, loading: true});
+    console.log("hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeS")
+    getData();
+    LocaleConfig.locales['fr'] = {
+      monthNames: [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ],
+      dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+      dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+    };
+  }, [])
 
-      state.focusListener = null;
-    }, [props]),
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     setState({...state, loading: true});
+  //     getData();
+  //     LocaleConfig.locales['fr'] = {
+  //       monthNames: [
+  //         'January',
+  //         'February',
+  //         'March',
+  //         'April',
+  //         'May',
+  //         'June',
+  //         'July',
+  //         'August',
+  //         'September',
+  //         'October',
+  //         'November',
+  //         'December',
+  //       ],
+  //       dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  //       dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  //     };
+
+  //     // state.focusListener = null;
+  //   }, []),
+  // );
 
   const getData = async () => {
     try {
       const index = await AsyncStorage.getItem('index');
       const track = await AsyncStorage.getItem('allTracks');
       let trackParse = JSON.parse(track);
-      console.log(index, track, trackParse);
+      console.log("trackParse", trackParse, index)
       if (track != null) {
         setState({
+          ...state,
           track: trackParse[index],
           index: Number(index),
           loading: false,
@@ -85,7 +107,7 @@ export default function TrackerScreen(props) {
       alert(err);
     }
   };
-
+// console.log("tracker staete", state)
   const setPercentage = async () => {
     try {
       const indexTrack = await AsyncStorage.getItem('index');
@@ -131,7 +153,7 @@ export default function TrackerScreen(props) {
     props.navigation.navigate('EditTracker');
   };
 
-  const selectDays = async (day, disableClick, alert) => {
+  const selectDays = async (day, disableClick, alert, countMarkedDays, countDays) => {
     if (alert === true) {
       Alert.alert(
         'Warning',
@@ -141,7 +163,12 @@ export default function TrackerScreen(props) {
       );
     } else {
       if (disableClick === false) {
+        let donePercent = 0;
+        donePercent = Math.round((100 * countMarkedDays) / countDays);
         let track = state.track;
+        track.donePercent = donePercent;
+        // setPercentage();
+        console.log("selecting daya")
         let index = track.markedDates.findIndex(
           item => item === day.dateString,
         );
@@ -154,7 +181,7 @@ export default function TrackerScreen(props) {
             track.markedDates.splice(index, 1);
           }
         }
-        setState({track: track});
+        setState({...state, track: track});
 
         const indexTrack = await AsyncStorage.getItem('index');
         const trackTrack = await AsyncStorage.getItem('allTracks');
@@ -202,14 +229,14 @@ export default function TrackerScreen(props) {
     );
   };
 
-  const countDaysFunc = (countDays, countMarkedDays) => {
+  const countDaysFunc = useCallback((countDays, countMarkedDays) => {
     let donePercent = 0;
     donePercent = Math.round((100 * countMarkedDays) / countDays);
     let track = state.track;
     track.donePercent = donePercent;
-    setState({track: track});
+    setState({...state, track: track});
     setPercentage();
-  };
+  }, [state]);
 
   const renderPage = () => {
     Date.prototype.yyyymmdd = function () {
@@ -292,7 +319,7 @@ export default function TrackerScreen(props) {
                 firstDay={1}
                 hideDayNames={false}
                 markingType={'period'}
-                dayComponent={({date, state}) => {
+                dayComponent={({date, calendarState}) => {
                   let disabled = isWeekend(date.timestamp);
                   let marked = state.track.markedDates.includes(
                     date.dateString,
@@ -314,7 +341,7 @@ export default function TrackerScreen(props) {
                     ];
                   }
 
-                  if (state === 'disabled') {
+                  if (calendarState === 'disabled') {
                     style = [
                       TrackerScreenStyle.disabledDay,
                       {fontSize: 18, color: '#3e3e3e'},
@@ -391,14 +418,15 @@ export default function TrackerScreen(props) {
                     alert = true;
                   }
 
-                  return [
-                    countDaysFunc(countDays, countMarkedDays),
+                  return (
+                    // countDaysFunc(countDays, countMarkedDays),
                     <TouchableOpacity
                       style={[blockStyle]}
-                      onPress={() => selectDays(date, disableClick, alert)}>
+      
+        onPress={() => {selectDays(date, disableClick, alert, countMarkedDays, countDays)}}>
                       <Text style={style}>{date.day}</Text>
-                    </TouchableOpacity>,
-                  ];
+                    </TouchableOpacity>
+                  );
                 }}
               />
             </View>

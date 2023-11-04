@@ -11,7 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import AppComponent from '../AppComponent';
 import LoaderScreen from '../Components/LoaderScreen';
-// import AppHeader from '../Components/AppHeader';
+import AppHeader from '../Components/AppHeader';
 import MainScreenStyle from './Style/MainScreenStyle';
 import {ScrollView} from '@react-navigation/native';
 import objToQueryString from '../functions/objToQueryString';
@@ -28,7 +28,6 @@ export default function MainScreen(props) {
 
   useEffect(() => {
     getData();
-    console.log("triggggsdmfnbsdfksjbf")
   }, [])
   useFocusEffect(
     React.useCallback(() => {
@@ -40,9 +39,10 @@ export default function MainScreen(props) {
     try {
       const allTracks = await AsyncStorage.getItem('allTracks');
       let allTracksParse = JSON.parse(allTracks);
-      console.log('allTracksParse is here:', allTracksParse.length);
-      if (allTracksParse.length > 0) {
-        console.log("GOt here")
+      if (allTracksParse && allTracksParse.length > 0) {
+        let item = allTracksParse.pop();
+        item.donePercent = 60;
+        allTracksParse.push(item);
         setState({
             ...state,
           allTracks: allTracksParse,
@@ -50,11 +50,17 @@ export default function MainScreen(props) {
         });
         // await AsyncStorage.setItem('index', JSON.stringify(index));
       }
+      else{
+        setState({
+          ...state,
+        loading: false,
+      });
+      }
     } catch (err) {
       alert(err);
     }
   };
-
+// console.log(state)
   const goToTrack = async index => {
     try {
       await AsyncStorage.setItem('index', JSON.stringify(index));
@@ -63,8 +69,6 @@ export default function MainScreen(props) {
       alert(err);
     }
   };
-  console.log("state", state)
-
   const tracksBlocks = () => {
     let returnTracks = [];
 
@@ -125,7 +129,7 @@ export default function MainScreen(props) {
   } else {
     return (
       <View style={MainScreenStyle.body}>
-        {/* <AppHeader navigation={props.navigation} /> */}
+        <AppHeader navigation={props.navigation} />
         <View style={MainScreenStyle.container}>
           <View style={MainScreenStyle.subtitle}>
             <View style={{flex: 1}}>

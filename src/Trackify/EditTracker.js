@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
     View,
     Text,
     SafeAreaView,
+    ScrollView,
     Image,
     ImageBackground,
     TouchableOpacity,
@@ -13,8 +14,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppComponent from '../AppComponent';
 import LoaderScreen from '../Components/LoaderScreen';
 import AppHeader from '../Components/AppHeader';
-
-import {ScrollView} from '@react-navigation/native';
 import objToQueryString from '../functions/objToQueryString';
 import MainScreenStyle from "../Main/Style/MainScreenStyle";
 import TrackerScreenStyle from "./Style/TrackerScreenStyle";
@@ -23,8 +22,8 @@ import {ifIphoneX} from "react-native-iphone-x-helper";
 
 const GLOBALS = require('../settings/Globals');
 
-export default class EditTracker extends AppComponent {
-    state = {
+export default function EditTracker (props){
+    const [state, setState] = React.useState({
         track: {
             id: 0,
             title: '',
@@ -34,28 +33,21 @@ export default class EditTracker extends AppComponent {
         },
         index: 0,
         loading: true,
-    };
+    });
 
-    componentDidMount() {
-        const { navigation } = this.props;
-        this.focusListener = navigation.addListener('didFocus', () => {
-            this.setState({loading: true});
-            this.getTrackData();
-        });
-    }
-
-    componentWillUnmount() {
-        this.focusListener.remove();
-    }
-
-    getTrackData = async() => {
+    useEffect(() => {
+        setState({...state, loading: true});
+        getTrackData();
+    }, [])
+   
+    const getTrackData = async() => {
         try{
             const index = await AsyncStorage.getItem('index');
             const track = await AsyncStorage.getItem('allTracks');
             let trackParse = JSON.parse(track);
 
             if(!(trackParse < 0)){
-                this.setState({
+                setState({
                     track: trackParse[index],
                     index: Number(index),
                     loading: false,
@@ -66,19 +58,19 @@ export default class EditTracker extends AppComponent {
         }
     };
 
-    saveTrack = async() => {
+    const saveTrack = async() => {
         try {
             const allTracks = await AsyncStorage.getItem('allTracks');
             let tracks = JSON.parse(allTracks);
-            tracks[this.state.index] = this.state.track;
+            tracks[state.index] = state.track;
             await AsyncStorage.setItem('allTracks',JSON.stringify(tracks));
-            this.props.navigation.goBack();
+            props.navigation.goBack();
         } catch(err) {
             alert(err);
         }
     };
 
-    planOptions = () => {
+    const planOptions = () => {
         let returnPlanOptions = [];
         let planOptions = [
             {
@@ -95,7 +87,7 @@ export default class EditTracker extends AppComponent {
         planOptions.forEach((item)=>{
             let styleCheck;
             let styleButton;
-            if(this.state.track.selectedPlan === item.name){
+            if(state.track.selectedPlan === item.name){
                 styleCheck = [AddTrackerStyle.checkPlan,AddTrackerStyle.selectedCheckPlan];
                 styleButton = [AddTrackerStyle.checkButton,AddTrackerStyle.selectedCheckButton];
             } else{
@@ -106,9 +98,10 @@ export default class EditTracker extends AppComponent {
                 <TouchableOpacity
                     style={styleButton}
                     onPress={()=>{
-                        let track = this.state.track;
+                        let track = state.track;
                         track.selectedPlan = item.name;
-                        this.setState({
+                        setState({
+                            ...state,
                             track: track
                         });
                     }}
@@ -122,14 +115,14 @@ export default class EditTracker extends AppComponent {
         return returnPlanOptions;
     };
 
-    renderPage = () => {
-        if(this.state.loading === true){
+    const renderPage = () => {
+        if(state.loading === true){
             return <LoaderScreen text="Loading..."/>;
         } else{
             return (
                 <View style={MainScreenStyle.body}>
                     <SafeAreaView style={TrackerScreenStyle.headerContainer}>
-                        <TouchableOpacity style={TrackerScreenStyle.backButton} onPress={()=> this.props.navigation.goBack()}>
+                        <TouchableOpacity style={TrackerScreenStyle.backButton} onPress={()=> props.navigation.goBack()}>
                             <Image source={require('../../assets/back.png')} style={TrackerScreenStyle.imageBack} />
                         </TouchableOpacity>
                         <View style={TrackerScreenStyle.trackTitle}>
@@ -141,21 +134,21 @@ export default class EditTracker extends AppComponent {
                             <TextInput
                                 style={AddTrackerStyle.inputTrackTitle}
                                 placeholder={'Track Name'}
-                                value={this.state.track.title}
+                                value={state.track.title}
                                 onChangeText={(text)=> {
-                                    let track = this.state.track;
+                                    let track = state.track;
                                     track.title = text;
-                                    this.setState({track: track});
+                                    setState({...state, track: track});
                                 }}
                             />
                         </View>
                         <View>
                             <Text style={AddTrackerStyle.textPlan}>Select your plan</Text>
-                            {this.planOptions()}
+                            {planOptions()}
                         </View>
                     </ScrollView>
                     <SafeAreaView style={AddTrackerStyle.bottomButton}>
-                        <TouchableOpacity style={TrackerScreenStyle.addTrackButton} onPress={()=>this.saveTrack()}>
+                        <TouchableOpacity style={TrackerScreenStyle.addTrackButton} onPress={()=>saveTrack()}>
                             <Text style={TrackerScreenStyle.actionButtonText}>Edit track</Text>
                         </TouchableOpacity>
                     </SafeAreaView>
@@ -164,7 +157,7 @@ export default class EditTracker extends AppComponent {
         }
     };
 
-    render() {
-        return this.renderPage();
-    }
+   
+        return renderPage();
+
 }

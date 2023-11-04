@@ -10,6 +10,7 @@ import {createStackNavigator} from '@react-navigation/stack';
 import MainScreen from './src/Main/MainScreen';
 import TrackerScreen from './src/Trackify/TrackerScreen';
 import AddTracker from './src/Trackify/AddTracker';
+import EditTracker from './src/Trackify/EditTracker';
 import NavigationService from './src/route/NavigationService';
 import AppRoutingStack from './src/route/AppRoutingStack';
 
@@ -51,30 +52,39 @@ function App(): JSX.Element {
         <Stack.Navigator
           initialRouteName="Home"
           screenOptions={{
-            headerMode: 'screen',
-            headerTintColor: 'white',
-            headerStyle: {backgroundColor: 'tomato'},
-          }}>
+            headerShown: false,
+            // headerMode: 'screen',
+            // headerTintColor: 'white',
+            // headerStyle: {backgroundColor: 'tomato'},
+          }}
+          >
           <Stack.Screen
             name="MainScreen"
             component={MainScreen}
-            options={{
-              title: 'Awesome app',
-            }}
+            // options={{
+            //   title: 'Awesome app',
+            // }}
           />
           <Stack.Screen
             name="TrackerScreen"
             component={TrackerScreen}
-            options={{
-              title: 'Awesome app',
-            }}
+            // options={{
+            //   title: 'Awesome app',
+            // }}
           />
           <Stack.Screen
             name="AddTracker"
             component={AddTracker}
-            options={{
-              title: 'Add new Habit',
-            }}
+            // options={{
+            //   title: 'Add new Habit',
+            // }}
+          />
+           <Stack.Screen
+            name="EditTracker"
+            component={EditTracker}
+            // options={{
+            //   title: 'Add new Habit',
+            // }}
           />
           {/* 
       <StatusBar
