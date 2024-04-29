@@ -40,7 +40,7 @@ export default function TrackerScreen(props) {
 
   useEffect(() => {
     // setState({...state, loading: true});
-    console.log("hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeS")
+    console.log('hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeS');
     getData();
     LocaleConfig.locales['fr'] = {
       monthNames: [
@@ -60,7 +60,7 @@ export default function TrackerScreen(props) {
       dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
       dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     };
-  }, [])
+  }, []);
 
   // useFocusEffect(
   //   React.useCallback(() => {
@@ -94,7 +94,7 @@ export default function TrackerScreen(props) {
       const index = await AsyncStorage.getItem('index');
       const track = await AsyncStorage.getItem('allTracks');
       let trackParse = JSON.parse(track);
-      console.log("trackParse", trackParse, index)
+      console.log('trackParse', trackParse, index);
       if (track != null) {
         setState({
           ...state,
@@ -107,7 +107,7 @@ export default function TrackerScreen(props) {
       alert(err);
     }
   };
-// console.log("tracker staete", state)
+  // console.log("tracker staete", state)
   const setPercentage = async () => {
     try {
       const indexTrack = await AsyncStorage.getItem('index');
@@ -153,7 +153,21 @@ export default function TrackerScreen(props) {
     props.navigation.navigate('EditTracker');
   };
 
-  const selectDays = async (day, disableClick, alert, countMarkedDays, countDays) => {
+  const selectDays = async (
+    day,
+    disableClick,
+    alert,
+    countMarkedDays,
+    countDays,
+  ) => {
+    console.log(
+      'selecting day, ',
+      day,
+      disableClick,
+      alert,
+      countMarkedDays,
+      countDays,
+    );
     if (alert === true) {
       Alert.alert(
         'Warning',
@@ -165,10 +179,11 @@ export default function TrackerScreen(props) {
       if (disableClick === false) {
         let donePercent = 0;
         donePercent = Math.round((100 * countMarkedDays) / countDays);
+        console.log('donePercent:', donePercent, countMarkedDays, countDays);
         let track = state.track;
         track.donePercent = donePercent;
         // setPercentage();
-        console.log("selecting daya")
+        console.log('selecting daya');
         let index = track.markedDates.findIndex(
           item => item === day.dateString,
         );
@@ -229,14 +244,17 @@ export default function TrackerScreen(props) {
     );
   };
 
-  const countDaysFunc = useCallback((countDays, countMarkedDays) => {
-    let donePercent = 0;
-    donePercent = Math.round((100 * countMarkedDays) / countDays);
-    let track = state.track;
-    track.donePercent = donePercent;
-    setState({...state, track: track});
-    setPercentage();
-  }, [state]);
+  const countDaysFunc = useCallback(
+    (countDays, countMarkedDays) => {
+      let donePercent = 0;
+      donePercent = Math.round((100 * countMarkedDays) / countDays);
+      let track = state.track;
+      track.donePercent = donePercent;
+      setState({...state, track: track});
+      setPercentage();
+    },
+    [state],
+  );
 
   const renderPage = () => {
     Date.prototype.yyyymmdd = function () {
@@ -310,15 +328,24 @@ export default function TrackerScreen(props) {
                   textDayHeaderFontSize: 13,
                 }}
                 current={Date()}
-                //onDayPress={(day) => selectDays(day)}
+                // onDayPress={day => selectDays(day, false)}
                 //markedDates={{ [state.track.markedDates] : {disabled: false, startingDay: true, color: 'green', endingDay: true} }}
                 monthFormat={'MMMM yyyy'}
-                hideArrows={true}
-                hideExtraDays={false}
+                hideArrows={false}
+                hideExtraDays={true}
                 disableMonthChange={false}
                 firstDay={1}
                 hideDayNames={false}
                 markingType={'period'}
+                // markedDates={{
+                //   '2024-04-15': {marked: true, dotColor: '#50cebb'},
+                //   '2012-05-16': {marked: true, dotColor: '#50cebb'},
+                //   '2012-05-21': {startingDay: true, color: '#50cebb', textColor: 'white'},
+                //   '2012-05-22': {color: '#70d7c7', textColor: 'white'},
+                //   '2012-05-23': {color: '#70d7c7', textColor: 'white', marked: true, dotColor: 'white'},
+                //   '2012-05-24': {color: '#70d7c7', textColor: 'white'},
+                //   '2012-05-25': {endingDay: true, color: '#50cebb', textColor: 'white'}
+                // }}
                 dayComponent={({date, calendarState}) => {
                   let disabled = isWeekend(date.timestamp);
                   let marked = state.track.markedDates.includes(
@@ -402,10 +429,10 @@ export default function TrackerScreen(props) {
                       }
                     }
                   }
-
                   if (marked === true && disableClick === false) {
                     countMarkedDays += 1;
                   }
+                  console.log('countMarkedDays:', countMarkedDays);
 
                   if (
                     compareDate > date.dateString ||
@@ -417,13 +444,27 @@ export default function TrackerScreen(props) {
                     disableClick = true;
                     alert = true;
                   }
+                  // countDaysFunc(countDays, countMarkedDays)
 
                   return (
-                    // countDaysFunc(countDays, countMarkedDays),
                     <TouchableOpacity
                       style={[blockStyle]}
-      
-        onPress={() => {selectDays(date, disableClick, alert, countMarkedDays, countDays)}}>
+                      onPress={() => {
+                        let alreadyMarked = state.track.markedDates.includes(
+                          date.dateString,
+                        );
+                        // if (alreadyMarked) {
+                        //   countMarkedDays -= 1;
+                        // }
+                        countDaysFunc(countDays, countMarkedDays)
+                        selectDays(
+                          date,
+                          disableClick,
+                          alert,
+                          countMarkedDays,
+                          countDays,
+                        );
+                      }}>
                       <Text style={style}>{date.day}</Text>
                     </TouchableOpacity>
                   );

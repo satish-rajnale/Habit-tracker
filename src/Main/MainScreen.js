@@ -41,7 +41,6 @@ export default function MainScreen(props) {
       let allTracksParse = JSON.parse(allTracks);
       if (allTracksParse && allTracksParse.length > 0) {
         let item = allTracksParse.pop();
-        item.donePercent = 60;
         allTracksParse.push(item);
         setState({
             ...state,
