@@ -1,4 +1,32 @@
 {
-  "name": "AwesomeProject",
-  "displayName": "AwesomeProject"
+  "expo": {
+    "name": "habit-hive",
+    "slug": "habit-hive",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/habit-hive-high-resolution-logo-transparent.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.habithive"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/habit-hive-high-resolution-logo-transparent.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.habithive"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
 }
