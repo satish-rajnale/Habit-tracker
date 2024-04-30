@@ -7,7 +7,7 @@
     "icon": "./assets/habit-hive-high-resolution-logo-transparent.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/habit-hive-high-resolution-logo-transparent.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },

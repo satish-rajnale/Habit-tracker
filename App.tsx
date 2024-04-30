@@ -10,6 +10,7 @@ import {createStackNavigator} from '@react-navigation/stack';
 import MainScreen from './src/Main/MainScreen';
 import TrackerScreen from './src/Trackify/TrackerScreen';
 import AddTracker from './src/Trackify/AddTracker';
+import AddCounter from './src/counter/index';
 import EditTracker from './src/Trackify/EditTracker';
 import NavigationService from './src/route/NavigationService';
 import AppRoutingStack from './src/route/AppRoutingStack';
@@ -35,6 +36,8 @@ import {
   LearnMoreLinks,
   ReloadInstructions,
 } from 'react-native/Libraries/NewAppScreen';
+import BottomStack from './src/BottomNavigation';
+import {PaperProvider} from 'react-native-paper';
 
 type SectionProps = PropsWithChildren<{
   title: string;
@@ -49,16 +52,23 @@ function App(): JSX.Element {
 
   return (
     <NavigationContainer>
+      <PaperProvider>
         <Stack.Navigator
-          initialRouteName="Home"
+          initialRouteName="BottomStack"
           screenOptions={{
             headerShown: false,
             // headerMode: 'screen',
             // headerTintColor: 'white',
             // headerStyle: {backgroundColor: 'tomato'},
-          }}
-          >
+          }}>
           <Stack.Screen
+            name="BottomStack"
+            component={BottomStack}
+            // options={{
+            //   title: 'Awesome app',
+            // }}
+          />
+           <Stack.Screen
             name="MainScreen"
             component={MainScreen}
             // options={{
@@ -79,7 +89,14 @@ function App(): JSX.Element {
             //   title: 'Add new Habit',
             // }}
           />
-           <Stack.Screen
+          <Stack.Screen
+            name="Counter"
+            component={AddCounter}
+            // options={{
+            //   title: 'Add new Habit',
+            // }}
+          />
+          <Stack.Screen
             name="EditTracker"
             component={EditTracker}
             // options={{
@@ -104,6 +121,8 @@ function App(): JSX.Element {
       </ScrollView>
     </SafeAreaView> */}
         </Stack.Navigator>
+     
+      </PaperProvider>
     </NavigationContainer>
   );
 }

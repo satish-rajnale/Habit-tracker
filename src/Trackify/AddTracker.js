@@ -169,7 +169,7 @@ export default function AddTracker(props) {
           <SafeAreaView style={TrackerScreenStyle.headerContainer}>
             <TouchableOpacity
               style={TrackerScreenStyle.backButton}
-              onPress={() => props.navigation.navigate('MainScreen')}>
+              onPress={() => props.navigation.goBack()}>
               <Image
                 source={require('../../assets/back.png')}
                 style={TrackerScreenStyle.imageBack}

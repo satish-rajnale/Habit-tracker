@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,15 @@ import MainScreenStyle from './Style/MainScreenStyle';
 import {ScrollView} from '@react-navigation/native';
 import objToQueryString from '../functions/objToQueryString';
 import {useFocusEffect} from '@react-navigation/native';
-
+import Icon from 'react-native-vector-icons/FontAwesome6';
+const myButton = (
+  <Icon.Button
+    name="facebook"
+    backgroundColor="#3b5998"
+    onPress={this.loginWithFacebook}>
+    Login with Facebook
+  </Icon.Button>
+);
 const GLOBALS = require('../settings/Globals');
 
 export default function MainScreen(props) {
@@ -28,7 +36,7 @@ export default function MainScreen(props) {
 
   useEffect(() => {
     getData();
-  }, [])
+  }, []);
   useFocusEffect(
     React.useCallback(() => {
       getData();
@@ -43,23 +51,22 @@ export default function MainScreen(props) {
         let item = allTracksParse.pop();
         allTracksParse.push(item);
         setState({
-            ...state,
+          ...state,
           allTracks: allTracksParse,
           loading: false,
         });
         // await AsyncStorage.setItem('index', JSON.stringify(index));
-      }
-      else{
+      } else {
         setState({
           ...state,
-        loading: false,
-      });
+          loading: false,
+        });
       }
     } catch (err) {
       alert(err);
     }
   };
-// console.log(state)
+  // console.log(state)
   const goToTrack = async index => {
     try {
       await AsyncStorage.setItem('index', JSON.stringify(index));
@@ -90,6 +97,11 @@ export default function MainScreen(props) {
             onPress={() => {
               goToTrack(index);
             }}>
+            <Icon
+              name="glass-water"
+              color="#3b5998"
+              size={30}
+              onPress={() => {}}></Icon>
             <View style={MainScreenStyle.trackBlock}>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Text style={MainScreenStyle.trackBlockTitle}>
