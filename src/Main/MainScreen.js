@@ -25,7 +25,6 @@ const myButton = (
     Login with Facebook
   </Icon.Button>
 );
-const GLOBALS = require('../settings/Globals');
 
 export default function MainScreen(props) {
   const [state, setState] = React.useState({

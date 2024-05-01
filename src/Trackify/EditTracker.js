@@ -20,7 +20,6 @@ import TrackerScreenStyle from "./Style/TrackerScreenStyle";
 import AddTrackerStyle from "./Style/AddTrackerStyle";
 import {ifIphoneX} from "react-native-iphone-x-helper";
 
-const GLOBALS = require('../settings/Globals');
 
 export default function EditTracker (props){
     const [state, setState] = React.useState({

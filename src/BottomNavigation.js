@@ -6,7 +6,10 @@ import {CommonActions} from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {BottomNavigation} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import FeatherIcon from 'react-native-vector-icons/Feather';
 import MainScreenStyle from './Main/Style/MainScreenStyle';
+import Settings from './settings';
+import TodoList from './Todo/TodoList';
 
 const Tab = createBottomTabNavigator();
 
@@ -123,22 +126,22 @@ const BottomStack = props => {
         }}
       />
       <Tab.Screen
-        name="recents"
-        component={NotificationsRoute}
+        name="Todo"
+        component={TodoList}
         options={{
-          tabBarLabel: 'Recents',
+          tabBarLabel: 'Todo',
           tabBarIcon: ({color, size}) => {
-            return <Icon name="history" size={size} color={color} />;
+            return <Icon name="pencil" size={size} color={color} />;
           },
         }}
       />
       <Tab.Screen
-        name="notifications"
-        component={NotificationsRoute}
+        name="Settings"
+        component={Settings}
         options={{
-          tabBarLabel: 'Notifications',
+          tabBarLabel: 'Settings',
           tabBarIcon: ({color, size}) => {
-            return <Icon name="bell-outline" size={size} color={color} />;
+            return <FeatherIcon name="settings" size={size} color={color} />;
           },
         }}
       />

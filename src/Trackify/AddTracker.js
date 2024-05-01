@@ -24,7 +24,6 @@ import TrackerScreenStyle from './Style/TrackerScreenStyle';
 import AddTrackerStyle from './Style/AddTrackerStyle';
 import {Icon} from 'react-native-paper';
 
-const GLOBALS = require('../settings/Globals');
 
 export default function AddTracker(props) {
   const [state, setState] = React.useState({

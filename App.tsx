@@ -39,6 +39,8 @@ import {PaperProvider} from 'react-native-paper';
 import UpdateCounter from './src/counter/UpdateCounter';
 import mobileAds from 'react-native-google-mobile-ads';
 import CounterHistory from './src/counter/CounterHistory';
+import Settings from './src/settings';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 mobileAds()
   .initialize()
@@ -51,6 +53,16 @@ function App() {
   const backgroundStyle = {
     backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
   };
+  React.useEffect(() => {
+    async function loadSettings() {
+      let savedSettings: any = await AsyncStorage.getItem('settings');
+      if (!savedSettings) {
+        savedSettings = {vibrate: true};
+        await AsyncStorage.setItem('settings', JSON.stringify(savedSettings));
+      }
+    }
+    loadSettings();
+  }, []);
 
   return (
     <PaperProvider>
@@ -76,6 +88,7 @@ function App() {
           <Stack.Screen name="UpdateCounter" component={UpdateCounter} />
           <Stack.Screen name="EditTracker" component={EditTracker} />
           <Stack.Screen name="CounterHistory" component={CounterHistory} />
+          {/* <Stack.Screen name="Settings" component={Settings} /> */}
           {/* 
       <StatusBar
         barStyle={isDarkMode ? 'light-content' : 'dark-content'}

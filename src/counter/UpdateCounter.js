@@ -20,7 +20,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
 import {Asset} from 'expo-asset';
 
-const GLOBALS = require('../settings/Globals');
 const deviceWidth = Dimensions.get('window').width;
 export default function UpdateCounter(props) {
   const [state, setState] = React.useState({
@@ -36,6 +35,20 @@ export default function UpdateCounter(props) {
     selectedPlanOption: '',
     loading: true,
   });
+
+  const [settings, setSettings] = React.useState({
+    vibrate: true,
+  });
+
+  React.useEffect(() => {
+    async function loadSettings() {
+      let savedSettings = await AsyncStorage.getItem('settings');
+      savedSettings = JSON.parse(savedSettings);
+      console.log('savedSettings', savedSettings);
+      setSettings(savedSettings);
+    }
+    loadSettings();
+  }, []);
   const [sound, setSound] = React.useState(null);
   useEffect(() => {
     const loadSoundFile = async () => {
@@ -165,12 +178,13 @@ export default function UpdateCounter(props) {
     setVisible(false);
   };
 
-  const clearHistory = async () => {
+  const DeleteCounter = async () => {
     let counters = await AsyncStorage.getItem('counters');
     let trackParse = JSON.parse(counters);
-    trackParse[counterId]['data'][todayDate] = 0;
+
+    delete trackParse[counterId];
     await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
-    calculateTotal();
+    props.navigation.goBack();
     setVisible(false);
   };
 
@@ -186,7 +200,9 @@ export default function UpdateCounter(props) {
 
   const updateCounter = async value => {
     try {
-      Vibration.vibrate(100);
+      if (settings.vibrate) {
+        Vibration.vibrate(100);
+      }
       const currCounter = counter + value;
       if (currCounter == 0) {
         playSound();
@@ -225,11 +241,11 @@ export default function UpdateCounter(props) {
                 id: counterId,
                 title: CounterTitle,
               });
-              setVisible(false)
+              setVisible(false);
             }}
             title="View history"
           />
-          <Menu.Item onPress={() => {}} title="Settings" />
+          <Menu.Item onPress={DeleteCounter} title="Delete" />
         </Menu>
       </Appbar.Header>
       <View

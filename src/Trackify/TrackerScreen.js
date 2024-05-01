@@ -23,7 +23,6 @@ import MainScreenStyle from '../Main/Style/MainScreenStyle';
 import TrackerScreenStyle from '../Trackify/Style/TrackerScreenStyle';
 import {ifIphoneX} from 'react-native-iphone-x-helper';
 
-const GLOBALS = require('../settings/Globals');
 
 export default function TrackerScreen(props) {
   const [state, setState] = React.useState({

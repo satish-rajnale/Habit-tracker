@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dimensions} from 'react-native';
-import {BottomNavigation, Text} from 'react-native-paper';
+import {BottomNavigation, Portal, Text} from 'react-native-paper';
 import {Button, Modal, Menu, Icon} from 'react-native-paper';
 import {v4 as uuidv4} from 'uuid';
 import {useFocusEffect} from '@react-navigation/native';
@@ -21,7 +21,6 @@ import {Appbar} from 'react-native-paper';
 import BannerAdContainer from '../Ads/BannerAd';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
 
-const GLOBALS = require('../settings/Globals');
 const deviceWidth = Dimensions.get('window').width;
 export default function Counters(props) {
   const [state, setState] = React.useState({
@@ -158,79 +157,90 @@ export default function Counters(props) {
           visible={visible}
           onDismiss={closeMenu}
           anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
-          <Menu.Item onPress={() => {}} title="Settings" />
+          <Menu.Item
+            onPress={() => {
+              setVisible(false);
+              props.navigation.navigate('Settings');
+            }}
+            title="Settings"
+          />
         </Menu>
       </Appbar.Header>
       <View style={MainScreenStyle.body}>
-        <BannerAdContainer />
-        <Modal
-          visible={open}
-          onDismiss={hideModal}
-          contentContainerStyle={containerStyle}>
-          <TextInput
-            label="Title"
-            value={title}
-            placeholder="Enter your counter title"
+        <Portal>
+          <Modal
+            visible={open}
+            onDismiss={hideModal}
+            contentContainerStyle={containerStyle}>
+            <TextInput
+              label="Title"
+              value={title}
+              placeholder="Enter your counter title"
+              style={{
+                backgroundColor: '#4f5052',
+                color: '#fff',
+                padding: 7,
+                marginBottom: 10,
+                width: '100%',
+              }}
+              onChangeText={text => setTitle(text)}
+            />
+            <Button
+              style={{padding: 2, backgroundColor: '#3b3838', width: 200}}
+              onPress={createCounter}>
+              <Text>Create Counter</Text>
+            </Button>
+          </Modal>
+        </Portal>
+        <ScrollView>
+          <View
             style={{
-              backgroundColor: '#4f5052',
-              color: '#fff',
-              padding: 7,
-              marginBottom: 10,
-              width: '100%',
-            }}
-            onChangeText={text => setTitle(text)}
-          />
-          <Button
-            style={{padding: 2, backgroundColor: '#3b3838', width: 200}}
-            onPress={createCounter}>
-            <Text>Create Counter</Text>
-          </Button>
-        </Modal>
-        <View
-          style={{
-            padding: 10,
-            height: '100%',
-            alignItems: 'center',
-          }}>
-          {allCounters ? (
-            Object.keys(allCounters).map(counterId => (
-              <TouchableOpacity
-                key={counterId}
-                onPress={() =>
-                  props.navigation.navigate('UpdateCounter', {
-                    id: counterId,
-                    title: allCounters[counterId]['title'],
-                  })
-                }
-                style={{
-                  backgroundColor: '#595857',
-                  padding: 20,
-                  width: deviceWidth - 50,
-                  borderRadius: 10,
-                }}>
-                <View
+              padding: 10,
+              height: '100%',
+              alignItems: 'center',
+            }}>
+            {allCounters ? (
+              Object.keys(allCounters).map(counterId => (
+                <TouchableOpacity
+                  key={counterId}
+                  onPress={() =>
+                    props.navigation.navigate('UpdateCounter', {
+                      id: counterId,
+                      title: allCounters[counterId]['title'],
+                    })
+                  }
                   style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
+                    backgroundColor: '#595857',
+                    padding: 20,
+                    width: deviceWidth - 50,
+                    borderRadius: 10,
+                    marginVertical: 5,
                   }}>
-                  <View>
-                    <Text style={{fontSize: 20}}>
-                      {allCounters[counterId]['title'] ?? 'Counter'}
-                    </Text>
-                    <Text>
-                      Today's count:{' '}
-                      {allCounters[counterId]['data'][todayDate] ?? 0}
-                    </Text>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}>
+                    <View>
+                      <Text style={{fontSize: 20}}>
+                        {allCounters[counterId]['title'] ?? 'Counter'}
+                      </Text>
+                      <Text>
+                        Today's count:{' '}
+                        {allCounters[counterId]['data'][todayDate] ?? 0}
+                      </Text>
+                    </View>
+                    <Icon source={'chevron-right'} size={30} />
                   </View>
-                  <Icon source={'chevron-right'} size={30} />
-                </View>
-              </TouchableOpacity>
-            ))
-          ) : (
-            <Text>No counters found. Please create one!</Text>
-          )}
-        </View>
+                </TouchableOpacity>
+              ))
+            ) : (
+              <Text>No counters found. Please create one!</Text>
+            )}
+          </View>
+        </ScrollView>
+        <BannerAdContainer />
       </View>
     </>
   );

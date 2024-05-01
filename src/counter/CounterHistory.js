@@ -20,7 +20,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
 import {Asset} from 'expo-asset';
 
-const GLOBALS = require('../settings/Globals');
 const deviceWidth = Dimensions.get('window').width;
 export default function CounterHistory(props) {
   const [state, setState] = React.useState({
@@ -182,6 +181,8 @@ export default function CounterHistory(props) {
                 padding: 20,
                 width: deviceWidth - 50,
                 borderRadius: 10,
+                marginVertical: 5
+
               }}>
               <View
                 style={{
