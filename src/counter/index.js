@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   View,
   SafeAreaView,
@@ -10,37 +10,31 @@ import {
   TextInput,
   StyleSheet,
   Vibration,
-} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Dimensions} from 'react-native';
-import {BottomNavigation, Text} from 'react-native-paper';
-import {
-  Button,
-  Modal,
-  Menu,
-  Divider,
-  PaperProvider,
-  Icon,
-} from 'react-native-paper';
-import {v4 as uuidv4} from 'uuid';
-import {useFocusEffect} from '@react-navigation/native';
-import {Appbar} from 'react-native-paper';
-import BannerAdContainer from '../Ads/BannerAd';
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Dimensions } from "react-native";
+import { BottomNavigation, Text } from "react-native-paper";
+import { Button, Modal, Menu, Icon } from "react-native-paper";
+import { v4 as uuidv4 } from "uuid";
+import { useFocusEffect } from "@react-navigation/native";
+import { Appbar } from "react-native-paper";
+// import BannerAdContainer from '../Ads/BannerAd';
+import MainScreenStyle from "../Main/Style/MainScreenStyle";
 
-const GLOBALS = require('../settings/Globals');
-const deviceWidth = Dimensions.get('window').width;
+const GLOBALS = require("../settings/Globals");
+const deviceWidth = Dimensions.get("window").width;
 export default function Counters(props) {
   const [state, setState] = React.useState({
     allTracks: [],
     track: {
       id: 0,
-      title: '',
-      selectedPlan: '',
+      title: "",
+      selectedPlan: "",
       donePercent: 0,
       markedDates: [],
     },
     idCount: 0,
-    selectedPlanOption: '',
+    selectedPlanOption: "",
     loading: true,
   });
 
@@ -57,12 +51,12 @@ export default function Counters(props) {
         let dd = new Date().getDate();
         return [
           new Date().getFullYear(),
-          (mm > 9 ? '' : '0') + mm,
-          (dd > 9 ? '' : '0') + dd,
-        ].join('-');
+          (mm > 9 ? "" : "0") + mm,
+          (dd > 9 ? "" : "0") + dd,
+        ].join("-");
       };
       async function loadCounter() {
-        let counters = await AsyncStorage.getItem('counters');
+        let counters = await AsyncStorage.getItem("counters");
 
         if (counters) {
           counters = JSON.parse(counters);
@@ -74,7 +68,7 @@ export default function Counters(props) {
       setTodayDate(data);
 
       //   return () => props.navigation.goBack();
-    }, [props]),
+    }, [props])
   );
 
   //   const loadCounter = async () => {
@@ -126,14 +120,14 @@ export default function Counters(props) {
   //   };
   const [visible, setVisible] = React.useState(false);
   const [open, setOpen] = React.useState(false);
-  const [title, setTitle] = React.useState('');
+  const [title, setTitle] = React.useState("");
   const containerStyle = {
-    backgroundColor: '#595857',
+    backgroundColor: "#595857",
     margin: 20,
     padding: 20,
     borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   };
   const showModal = () => setOpen(true);
   const hideModal = () => setOpen(false);
@@ -142,17 +136,17 @@ export default function Counters(props) {
   const closeMenu = () => setVisible(false);
 
   const createCounter = async () => {
-    if (!title || title.trim() == '') {
-      console.error('sdasdasdasd');
-      alert('Please enter valid title!');
+    if (!title || title.trim() == "") {
+      console.error("sdasdasdasd");
+      alert("Please enter valid title!");
     }
-    let counters = await AsyncStorage.getItem('counters');
+    let counters = await AsyncStorage.getItem("counters");
     const id = Math.random() * 10000;
-    console.log('uuid ', id);
+    console.log("uuid ", id);
     counters = counters ? JSON.parse(counters) : {};
-    counters[id] = {title: title, data: {}};
+    counters[id] = { title: title, data: {} };
     setAllCounters(counters);
-    await AsyncStorage.setItem('counters', JSON.stringify(counters));
+    await AsyncStorage.setItem("counters", JSON.stringify(counters));
     setOpen(false);
   };
   return (
@@ -163,78 +157,85 @@ export default function Counters(props) {
         <Menu
           visible={visible}
           onDismiss={closeMenu}
-          anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
+          anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}
+        >
           <Menu.Item onPress={() => {}} title="Settings" />
         </Menu>
       </Appbar.Header>
-      <BannerAdContainer />
-      <Modal
-        visible={open}
-        onDismiss={hideModal}
-        contentContainerStyle={containerStyle}>
-        {/* <Text style={{}}>Title</Text> */}
-        <TextInput
-          label="Title"
-          value={title}
-          placeholder="Enter your counter title"
+      <View style={MainScreenStyle.body}>
+        {/* <BannerAdContainer /> */}
+        <Modal
+          visible={open}
+          onDismiss={hideModal}
+          contentContainerStyle={containerStyle}
+        >
+          <TextInput
+            label="Title"
+            value={title}
+            placeholder="Enter your counter title"
+            style={{
+              backgroundColor: "#4f5052",
+              color: "#fff",
+              padding: 7,
+              marginBottom: 10,
+              width: "100%",
+            }}
+            onChangeText={(text) => setTitle(text)}
+          />
+          <Button
+            style={{ padding: 2, backgroundColor: "#3b3838", width: 200 }}
+            onPress={createCounter}
+          >
+            <Text>Create Counter</Text>
+          </Button>
+        </Modal>
+        <View
           style={{
-            backgroundColor: '#4f5052',
-            color: '#fff',
-            padding: 7,
-            marginBottom: 10,
-            width: '100%',
+            padding: 10,
+            height: "100%",
+            alignItems: "center",
           }}
-          onChangeText={text => setTitle(text)}
-        />
-        <Button
-          style={{padding: 2, backgroundColor: '#3b3838', width: 200}}
-          onPress={createCounter}>
-          <Text>Create Counter</Text>
-        </Button>
-      </Modal>
-      <View
-        style={{
-          padding: 10,
-          height: '100%',
-          alignItems: 'center',
-        }}>
-        {allCounters ? (
-          Object.keys(allCounters).map(counterId => (
-            <TouchableOpacity
-              key={counterId}
-              onPress={() =>
-                props.navigation.navigate('UpdateCounter', {
-                  id: counterId,
-                  title: allCounters[counterId]['title'],
-                })
-              }
-              style={{
-                backgroundColor: '#595857',
-                padding: 20,
-                width: deviceWidth - 50,
-                borderRadius: 10,
-              }}>
-              <View
+        >
+          {allCounters ? (
+            Object.keys(allCounters).map((counterId) => (
+              <TouchableOpacity
+                key={counterId}
+                onPress={() =>
+                  props.navigation.navigate("UpdateCounter", {
+                    id: counterId,
+                    title: allCounters[counterId]["title"],
+                  })
+                }
                 style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <View>
-                  <Text style={{fontSize: 20}}>
-                    {allCounters[counterId]['title'] ?? 'Counter'}
-                  </Text>
-                  <Text>
-                    Today's count: {allCounters[counterId][todayDate] ?? 0}
-                  </Text>
+                  backgroundColor: "#595857",
+                  padding: 20,
+                  width: deviceWidth - 50,
+                  borderRadius: 10,
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <View>
+                    <Text style={{ fontSize: 20 }}>
+                      {allCounters[counterId]["title"] ?? "Counter"}
+                    </Text>
+                    <Text>
+                      Today's count: {allCounters[counterId][todayDate] ?? 0}
+                    </Text>
+                  </View>
+                  <Icon source={"chevron-right"} size={30} />
                 </View>
-                <Icon source={'chevron-right'} size={30} />
-              </View>
-            </TouchableOpacity>
-          ))
-        ) : (
-          <Text>No counters found. Please create one!</Text>
-        )}
+              </TouchableOpacity>
+            ))
+          ) : (
+            <Text>No counters found. Please create one!</Text>
+          )}
+        </View>
       </View>
     </>
   );
@@ -243,18 +244,18 @@ export default function Counters(props) {
 const styles = StyleSheet.create({
   normalText: {
     fontSize: 20,
-    color: '#a6a3a2',
+    color: "#a6a3a2",
   },
   sectionTitle: {
     fontSize: 24,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   sectionDescription: {
     marginTop: 8,
     fontSize: 18,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   highlight: {
-    fontWeight: '700',
+    fontWeight: "700",
   },
 });

@@ -37,13 +37,13 @@ import {
 import BottomStack from './src/BottomNavigation';
 import {PaperProvider} from 'react-native-paper';
 import UpdateCounter from './src/counter/UpdateCounter';
-import mobileAds from 'react-native-google-mobile-ads';
+// import mobileAds from 'react-native-google-mobile-ads';
 
-mobileAds()
-  .initialize()
-  .then(adapterStatuses => {
-    // Initialization complete!
-  });
+// mobileAds()
+//   .initialize()
+//   .then(adapterStatuses => {
+//     // Initialization complete!
+//   });
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 

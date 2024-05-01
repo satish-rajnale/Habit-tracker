@@ -1,45 +1,136 @@
-import * as React from 'react';
-import {BottomNavigation, Text} from 'react-native-paper';
-import MainScreen from './Main/MainScreen';
-import Counters from './counter/index';
-const MusicRoute = () => <Text>Music</Text>;
+import * as React from "react";
+import { Text } from "react-native-paper";
+import MainScreen from "./Main/MainScreen";
+import Counters from "./counter/index";
+import { CommonActions } from "@react-navigation/native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { BottomNavigation } from "react-native-paper";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
-const RecentsRoute = () => <Text>Recents</Text>;
+const Tab = createBottomTabNavigator();
 
 const NotificationsRoute = () => <Text>Notifications</Text>;
 
-const BottomStack = props => {
+const BottomStack = (props) => {
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     {
-      key: 'music',
-      title: 'Favorites',
-      focusedIcon: 'heart',
-      unfocusedIcon: 'heart-outline',
+      key: "music",
+      title: "Favorites",
+      focusedIcon: "heart",
+      unfocusedIcon: "heart-outline",
     },
-    {key: 'counter', title: 'Counter', focusedIcon: 'timer-outline'},
-    {key: 'recents', title: 'Recents', focusedIcon: 'history'},
+    { key: "counter", title: "Counter", focusedIcon: "timer-outline" },
+    { key: "recents", title: "Recents", focusedIcon: "history" },
     {
-      key: 'notifications',
-      title: 'Notifications',
-      focusedIcon: 'bell',
-      unfocusedIcon: 'bell-outline',
+      key: "notifications",
+      title: "Notifications",
+      focusedIcon: "bell",
+      unfocusedIcon: "bell-outline",
     },
   ]);
 
   const renderScene = BottomNavigation.SceneMap({
     music: () => MainScreen(props),
     counter: () => Counters(props),
-    recents: RecentsRoute,
+    recents: NotificationsRoute,
     notifications: NotificationsRoute,
   });
 
+  // <BottomNavigation
+  //   navigationState={{ index, routes }}
+  //   onIndexChange={setIndex}
+  //   renderScene={renderScene}
+  //   getLazy={()=>false}
+  // />
   return (
-    <BottomNavigation
-      navigationState={{index, routes}}
-      onIndexChange={setIndex}
-      renderScene={renderScene}
-    />
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}
+      tabBar={({ navigation, state, descriptors, insets }) => (
+        <BottomNavigation.Bar
+          navigationState={state}
+          safeAreaInsets={insets}
+          onTabPress={({ route, preventDefault }) => {
+            const event = navigation.emit({
+              type: "tabPress",
+              target: route.key,
+              canPreventDefault: true,
+            });
+
+            if (event.defaultPrevented) {
+              preventDefault();
+            } else {
+              navigation.dispatch({
+                ...CommonActions.navigate(route.name, route.params),
+                target: state.key,
+              });
+            }
+          }}
+          renderIcon={({ route, focused, color }) => {
+            const { options } = descriptors[route.key];
+            if (options.tabBarIcon) {
+              return options.tabBarIcon({ focused, color, size: 24 });
+            }
+
+            return null;
+          }}
+          getLabelText={({ route }) => {
+            const { options } = descriptors[route.key];
+            const label =
+              options.tabBarLabel !== undefined
+                ? options.tabBarLabel
+                : options.title !== undefined
+                ? options.title
+                : route.title;
+
+            return label;
+          }}
+        />
+      )}
+    >
+      <Tab.Screen
+        name="MainScreen"
+        component={MainScreen}
+        options={{
+          tabBarLabel: "Habits",
+          tabBarIcon: ({ color, size }) => {
+            return <Icon name="heart-outline" size={size} color={color} />;
+          },
+        }}
+      />
+      <Tab.Screen
+        name="Counters"
+        component={Counters}
+        options={{
+          tabBarLabel: "Counters",
+          tabBarIcon: ({ color, size }) => {
+            return <Icon name="timer-outline" size={size} color={color} />;
+          },
+        }}
+      />
+      <Tab.Screen
+        name="recents"
+        component={NotificationsRoute}
+        options={{
+          tabBarLabel: "Recents",
+          tabBarIcon: ({ color, size }) => {
+            return <Icon name="history" size={size} color={color} />;
+          },
+        }}
+      />
+      <Tab.Screen
+        name="notifications"
+        component={NotificationsRoute}
+        options={{
+          tabBarLabel: "Notifications",
+          tabBarIcon: ({ color, size }) => {
+            return <Icon name="bell-outline" size={size} color={color} />;
+          },
+        }}
+      />
+    </Tab.Navigator>
   );
 };
 

@@ -11,9 +11,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.habithive"
@@ -28,9 +26,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     }
-
   },
   "react-native-google-mobile-ads": {
-    "android_app_id": "ca-app-pub-6778958964832979~3559322000"
+    "android_app_id": "ca-app-pub-6778958964832979~3559322000",
+    "test_mode": true
   }
 }

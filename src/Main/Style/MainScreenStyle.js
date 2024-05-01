@@ -7,6 +7,7 @@ const MainScreenStyle = StyleSheet.create({
         flex: 1,
         paddingHorizontal: 20,
     },
+    
     container: {
         flex: 1,
     },
