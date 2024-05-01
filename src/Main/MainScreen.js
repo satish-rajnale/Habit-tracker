@@ -69,8 +69,8 @@ export default function MainScreen(props) {
   // console.log(state)
   const goToTrack = async index => {
     try {
-      await AsyncStorage.setItem('index', JSON.stringify(index));
-      props.navigation.navigate('TrackerScreen');
+      // await AsyncStorage.setItem('index', JSON.stringify(index));
+      props.navigation.navigate('TrackerScreen', {id: index});
     } catch (err) {
       alert(err);
     }
@@ -78,8 +78,8 @@ export default function MainScreen(props) {
   const tracksBlocks = () => {
     let returnTracks = [];
 
-    if (state.allTracks != null) {
-      state.allTracks.forEach((item, index) => {
+    if (state.allTracks != null && state.allTracks.length) {
+      state.allTracks.forEach((item) => {
         let styleForItem;
         if (item.donePercent > 60 && item.donePercent <= 100) {
           styleForItem = MainScreenStyle.greenStyle;
@@ -93,24 +93,38 @@ export default function MainScreen(props) {
 
         returnTracks.push(
           <TouchableOpacity
-            key={index}
+            key={item.id}
             onPress={() => {
-              goToTrack(index);
+              goToTrack(item.id);
             }}>
-            <Icon
-              name="glass-water"
-              color="#3b5998"
-              size={30}
-              onPress={() => {}}></Icon>
             <View style={MainScreenStyle.trackBlock}>
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <Text style={MainScreenStyle.trackBlockTitle}>
-                  {item.title}
-                </Text>
-                <Text style={[MainScreenStyle.trackBlockPercent, styleForItem]}>
-                  {item.donePercent}%
-                </Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Icon
+                  name={item.icon_name ?? 'circle'}
+                  color="#3b5998"
+                  size={30}
+                  onPress={() => {}}></Icon>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    marginLeft: 15,
+                    alignItems: 'center',
+                  }}>
+                  <Text style={MainScreenStyle.trackBlockTitle}>
+                    {item.title}
+                  </Text>
+                  <Text
+                    style={[MainScreenStyle.trackBlockPercent, styleForItem]}>
+                    {item.donePercent}%
+                  </Text>
+                </View>
               </View>
+
               <View>
                 <Image
                   source={require('../../assets/arrow.png')}

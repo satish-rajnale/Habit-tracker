@@ -18,7 +18,7 @@ import { Button, Modal, Menu, Icon } from "react-native-paper";
 import { v4 as uuidv4 } from "uuid";
 import { useFocusEffect } from "@react-navigation/native";
 import { Appbar } from "react-native-paper";
-// import BannerAdContainer from '../Ads/BannerAd';
+import BannerAdContainer from '../Ads/BannerAd';
 import MainScreenStyle from "../Main/Style/MainScreenStyle";
 
 const GLOBALS = require("../settings/Globals");
@@ -163,7 +163,7 @@ export default function Counters(props) {
         </Menu>
       </Appbar.Header>
       <View style={MainScreenStyle.body}>
-        {/* <BannerAdContainer /> */}
+        <BannerAdContainer />
         <Modal
           visible={open}
           onDismiss={hideModal}

@@ -22,7 +22,8 @@ const TrackerScreenStyle = StyleSheet.create({
         //flex: 1,
     },
     trackTitle: {
-        flex: 2,
+        flex: 1,
+        marginLeft: -25,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -75,7 +76,7 @@ const TrackerScreenStyle = StyleSheet.create({
     },
     monthContainer: {
         backgroundColor: '#171717',
-        marginBottom: 20,
+        marginBottom: 10,
         borderBottomRightRadius: 15,
         borderBottomLeftRadius: 15,
         flex: 1,
@@ -112,7 +113,7 @@ const TrackerScreenStyle = StyleSheet.create({
         backgroundColor: 'transparent',
     },
     progressBlock: {
-        marginTop: 20,
+        marginTop: 10,
         paddingHorizontal: 20,
     },
     progressText: {

@@ -22,6 +22,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
 import TrackerScreenStyle from './Style/TrackerScreenStyle';
 import AddTrackerStyle from './Style/AddTrackerStyle';
+import {Icon} from 'react-native-paper';
 
 const GLOBALS = require('../settings/Globals');
 
@@ -52,6 +53,7 @@ export default function AddTracker(props) {
     try {
       const idCount = await AsyncStorage.getItem('idCount');
       let idCountParse = Number(idCount);
+      console.log('idCountParse', idCountParse);
       const allTracks = await AsyncStorage.getItem('allTracks');
       let allTracksParse = JSON.parse(allTracks);
       if (idCountParse && idCountParse != 'undefined') {
@@ -61,11 +63,12 @@ export default function AddTracker(props) {
           allTracks: allTracksParse,
           loading: false,
         });
+      } else {
+        setState({
+          ...state,
+          loading: false,
+        });
       }
-      setState({
-        ...state,
-        loading: false,
-      });
     } catch (err) {
       alert(err);
     }
@@ -76,7 +79,7 @@ export default function AddTracker(props) {
       try {
         let ids = state.idCount;
         ids += 1;
-
+        console.log('text', state);
         let track = state.track;
         track.id = ids;
         setState({
@@ -91,11 +94,11 @@ export default function AddTracker(props) {
           ...state,
           allTracks: allTracks,
         });
-
+        console.log('altracks', allTracks);
         await AsyncStorage.setItem('allTracks', JSON.stringify(allTracks));
         await AsyncStorage.setItem('idCount', JSON.stringify(ids));
         idCount();
-        props.navigation.navigate('MainScreen');
+        props.navigation.goBack();
       } catch (err) {
         alert(err);
       }
@@ -151,7 +154,11 @@ export default function AddTracker(props) {
               track: track,
             });
           }}>
-          <View style={styleCheck} />
+          <View style={styleCheck}>
+            {state.track.selectedPlan === item.name && (
+              <Icon source={'check'} size={30} color="#32a852" />
+            )}
+          </View>
           <Text style={AddTrackerStyle.planText}>{item.name}</Text>
         </TouchableOpacity>,
       );

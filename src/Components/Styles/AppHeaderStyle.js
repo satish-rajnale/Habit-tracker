@@ -9,22 +9,16 @@ const AppHeaderStyle = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
         height: 70,
         paddingBottom: 10,
-        paddingHorizontal: 20,
         marginTop: ifIphoneX(10, 20),
     },
     headerLogo: {
-        width: 170,
+        width: 80,
         height: 60,
         resizeMode: 'contain',
-    },
-    headerCartIcon: {
-        height: 30,
-        width: 40,
-        resizeMode: 'contain',
-    },
+    }
+  
 });
 
 export default AppHeaderStyle;

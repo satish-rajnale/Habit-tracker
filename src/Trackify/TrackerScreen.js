@@ -34,7 +34,7 @@ export default function TrackerScreen(props) {
       donePercent: 0,
       markedDates: [],
     },
-    index: 0,
+    trackId: 0,
     loading: true,
   });
 
@@ -91,15 +91,16 @@ export default function TrackerScreen(props) {
 
   const getData = async () => {
     try {
-      const index = await AsyncStorage.getItem('index');
       const track = await AsyncStorage.getItem('allTracks');
       let trackParse = JSON.parse(track);
-      console.log('trackParse', trackParse, index);
+      const params = props.route.params;
+      console.log('trackParse', trackParse, params.id);
+      const item = trackParse.find(i => i.id == params.id);
       if (track != null) {
         setState({
           ...state,
-          track: trackParse[index],
-          index: Number(index),
+          track: item,
+          trackId: Number(params.id),
           loading: false,
         });
       }
@@ -110,18 +111,22 @@ export default function TrackerScreen(props) {
   // console.log("tracker staete", state)
   const setPercentage = async () => {
     try {
-      const indexTrack = await AsyncStorage.getItem('index');
       const trackTrack = await AsyncStorage.getItem('allTracks');
       let trackParse = JSON.parse(trackTrack);
-      trackParse[indexTrack] = state.track;
-      await AsyncStorage.setItem('allTracks', JSON.stringify(trackParse));
+      const newTracks = trackParse.map(i => {
+        if (i.id == state.trackId) {
+          i = state.track;
+        }
+        return i;
+      });
+      // trackParse[indexTrack] = state.track;
+      await AsyncStorage.setItem('allTracks', JSON.stringify(newTracks));
     } catch (err) {
       alert(err);
     }
   };
 
-  const onRemoveButton = index => {
-    let trackIndex = index;
+  const onRemoveButton = id => {
     try {
       Alert.alert(
         'Warning',
@@ -131,13 +136,22 @@ export default function TrackerScreen(props) {
             text: 'Remove',
             onPress: async () => {
               const allTracks = await AsyncStorage.getItem('allTracks');
+
               let allTracksParse = JSON.parse(allTracks);
+              let trackIndex = allTracksParse.findIndex(i => i.id == id);
+              console.log(
+                'state index',
+                state.trackId,
+                trackIndex,
+                allTracksParse,
+              );
+
               allTracksParse.splice(trackIndex, 1);
               await AsyncStorage.setItem(
                 'allTracks',
                 JSON.stringify(allTracksParse),
               );
-              props.navigation.navigate('MainScreen');
+              props.navigation.goBack();
             },
           },
           {text: 'Cancel', style: 'cancel'},
@@ -179,7 +193,7 @@ export default function TrackerScreen(props) {
       if (disableClick === false) {
         let donePercent = 0;
         donePercent = Math.round((100 * countMarkedDays) / countDays);
-        console.log('donePercent:', donePercent, countMarkedDays, countDays);
+        // console.log('donePercent:', donePercent, countMarkedDays, countDays);
         let track = state.track;
         track.donePercent = donePercent;
         // setPercentage();
@@ -198,10 +212,12 @@ export default function TrackerScreen(props) {
         }
         setState({...state, track: track});
 
-        const indexTrack = await AsyncStorage.getItem('index');
+        // const indexTrack = await AsyncStorage.getItem('index');
         const trackTrack = await AsyncStorage.getItem('allTracks');
         let trackParse = JSON.parse(trackTrack);
-        trackParse[indexTrack] = state.track;
+        let trackIndex = trackParse.findIndex(i => i.id == state.trackId);
+        console.log('state index', state.trackId, trackIndex);
+        trackParse[trackIndex] = state.track;
         await AsyncStorage.setItem('allTracks', JSON.stringify(trackParse));
       } else {
         return;
@@ -432,7 +448,7 @@ export default function TrackerScreen(props) {
                   if (marked === true && disableClick === false) {
                     countMarkedDays += 1;
                   }
-                  console.log('countMarkedDays:', countMarkedDays);
+                  // console.log('countMarkedDays:', countMarkedDays);
 
                   if (
                     compareDate > date.dateString ||
@@ -456,7 +472,7 @@ export default function TrackerScreen(props) {
                         // if (alreadyMarked) {
                         //   countMarkedDays -= 1;
                         // }
-                        countDaysFunc(countDays, countMarkedDays)
+                        countDaysFunc(countDays, countMarkedDays);
                         selectDays(
                           date,
                           disableClick,
@@ -479,7 +495,7 @@ export default function TrackerScreen(props) {
               </TouchableOpacity>
               <TouchableOpacity
                 style={TrackerScreenStyle.actionButton}
-                onPress={() => onRemoveButton(state.index)}>
+                onPress={() => onRemoveButton(state.trackId)}>
                 <Text style={TrackerScreenStyle.actionButtonText}>Remove</Text>
               </TouchableOpacity>
             </View>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   SafeAreaView,
@@ -15,9 +15,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dimensions} from 'react-native';
 import {BottomNavigation, Text} from 'react-native-paper';
 import {Button, Menu, Divider, PaperProvider, Icon} from 'react-native-paper';
-
+import Sound from 'react-native-sound';
 import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
+import {Asset} from 'expo-asset';
 
 const GLOBALS = require('../settings/Globals');
 const deviceWidth = Dimensions.get('window').width;
@@ -35,6 +36,61 @@ export default function UpdateCounter(props) {
     selectedPlanOption: '',
     loading: true,
   });
+  const [sound, setSound] = React.useState(null);
+  useEffect(() => {
+    const loadSoundFile = async () => {
+      try {
+        const asset = Asset.fromModule(
+          require('../../assets/shooting-sound.mp3'),
+        );
+        await asset.downloadAsync();
+        const inSound = new Sound(asset.uri, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            console.log('Failed to load the sound', error);
+            return;
+          }
+          // Loaded successfully
+          console.log('Sound loaded successfully');
+        });
+        setSound(inSound);
+        console.log('Sound file loaded successfully');
+      } catch (error) {
+        console.log('Failed to load sound file', error);
+      }
+    };
+
+    loadSoundFile();
+    return () => {
+      // Cleanup code if needed
+    };
+  }, []);
+  // useEffect(() => {
+  //   const inSound = new Sound(require('../../assets/shooting-sound.mp3'), Sound.MAIN_BUNDLE, error => {
+  //     if (error) {
+  //       console.log('Failed to load the sound', error);
+  //       return;
+  //     }
+  //     // Loaded successfully
+  //     console.log('Sound loaded successfully');
+  //   });
+  //   setSound(inSound);
+
+  //   return () => {
+  //     // Release the sound when the component unmounts
+  //     inSound.release();
+  //   };
+  // }, []);
+
+  const playSound = () => {
+    // Play the sound
+    sound.play(success => {
+      if (success) {
+        console.log('Sound played successfully');
+      } else {
+        console.log('Failed to play the sound');
+      }
+    });
+  };
 
   const [counter, setCounter] = React.useState(0);
   const [lifetime, setlifetime] = React.useState(0);
@@ -102,6 +158,9 @@ export default function UpdateCounter(props) {
     try {
       Vibration.vibrate(100);
       const currCounter = counter + value;
+      if (currCounter == 0) {
+        playSound();
+      }
       let counters = await AsyncStorage.getItem('counters');
       if (counters) {
         let data = String(new Date().yyyymmdd());

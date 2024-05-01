@@ -43,7 +43,7 @@ const MainScreenStyle = StyleSheet.create({
         height: 75,
         borderRadius: 15,
         marginBottom: 25,
-        paddingHorizontal: 25,
+        paddingHorizontal: 20,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',

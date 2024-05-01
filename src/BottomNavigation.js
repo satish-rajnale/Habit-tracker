@@ -1,32 +1,45 @@
-import * as React from "react";
-import { Text } from "react-native-paper";
-import MainScreen from "./Main/MainScreen";
-import Counters from "./counter/index";
-import { CommonActions } from "@react-navigation/native";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { BottomNavigation } from "react-native-paper";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import * as React from 'react';
+import {Text} from 'react-native-paper';
+import MainScreen from './Main/MainScreen';
+import Counters from './counter/index';
+import {CommonActions} from '@react-navigation/native';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {BottomNavigation} from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import MainScreenStyle from './Main/Style/MainScreenStyle';
 
 const Tab = createBottomTabNavigator();
 
-const NotificationsRoute = () => <Text>Notifications</Text>;
+const NotificationsRoute = () => (
+  <Text
+    style={{
+      ...MainScreenStyle.body,
+      alignItems: 'center',
+      height: '100%',
+      justifyContent: 'center',
+      textAlign: 'center',
+      textAlignVertical: 'center',
+    }}>
+    Coming soon
+  </Text>
+);
 
-const BottomStack = (props) => {
+const BottomStack = props => {
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     {
-      key: "music",
-      title: "Favorites",
-      focusedIcon: "heart",
-      unfocusedIcon: "heart-outline",
+      key: 'music',
+      title: 'Favorites',
+      focusedIcon: 'heart',
+      unfocusedIcon: 'heart-outline',
     },
-    { key: "counter", title: "Counter", focusedIcon: "timer-outline" },
-    { key: "recents", title: "Recents", focusedIcon: "history" },
+    {key: 'counter', title: 'Counter', focusedIcon: 'timer-outline'},
+    {key: 'recents', title: 'Recents', focusedIcon: 'history'},
     {
-      key: "notifications",
-      title: "Notifications",
-      focusedIcon: "bell",
-      unfocusedIcon: "bell-outline",
+      key: 'notifications',
+      title: 'Notifications',
+      focusedIcon: 'bell',
+      unfocusedIcon: 'bell-outline',
     },
   ]);
 
@@ -48,13 +61,13 @@ const BottomStack = (props) => {
       screenOptions={{
         headerShown: false,
       }}
-      tabBar={({ navigation, state, descriptors, insets }) => (
+      tabBar={({navigation, state, descriptors, insets}) => (
         <BottomNavigation.Bar
           navigationState={state}
           safeAreaInsets={insets}
-          onTabPress={({ route, preventDefault }) => {
+          onTabPress={({route, preventDefault}) => {
             const event = navigation.emit({
-              type: "tabPress",
+              type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
@@ -68,16 +81,16 @@ const BottomStack = (props) => {
               });
             }
           }}
-          renderIcon={({ route, focused, color }) => {
-            const { options } = descriptors[route.key];
+          renderIcon={({route, focused, color}) => {
+            const {options} = descriptors[route.key];
             if (options.tabBarIcon) {
-              return options.tabBarIcon({ focused, color, size: 24 });
+              return options.tabBarIcon({focused, color, size: 24});
             }
 
             return null;
           }}
-          getLabelText={({ route }) => {
-            const { options } = descriptors[route.key];
+          getLabelText={({route}) => {
+            const {options} = descriptors[route.key];
             const label =
               options.tabBarLabel !== undefined
                 ? options.tabBarLabel
@@ -88,14 +101,13 @@ const BottomStack = (props) => {
             return label;
           }}
         />
-      )}
-    >
+      )}>
       <Tab.Screen
         name="MainScreen"
         component={MainScreen}
         options={{
-          tabBarLabel: "Habits",
-          tabBarIcon: ({ color, size }) => {
+          tabBarLabel: 'Habits',
+          tabBarIcon: ({color, size}) => {
             return <Icon name="heart-outline" size={size} color={color} />;
           },
         }}
@@ -104,8 +116,8 @@ const BottomStack = (props) => {
         name="Counters"
         component={Counters}
         options={{
-          tabBarLabel: "Counters",
-          tabBarIcon: ({ color, size }) => {
+          tabBarLabel: 'Counters',
+          tabBarIcon: ({color, size}) => {
             return <Icon name="timer-outline" size={size} color={color} />;
           },
         }}
@@ -114,8 +126,8 @@ const BottomStack = (props) => {
         name="recents"
         component={NotificationsRoute}
         options={{
-          tabBarLabel: "Recents",
-          tabBarIcon: ({ color, size }) => {
+          tabBarLabel: 'Recents',
+          tabBarIcon: ({color, size}) => {
             return <Icon name="history" size={size} color={color} />;
           },
         }}
@@ -124,8 +136,8 @@ const BottomStack = (props) => {
         name="notifications"
         component={NotificationsRoute}
         options={{
-          tabBarLabel: "Notifications",
-          tabBarIcon: ({ color, size }) => {
+          tabBarLabel: 'Notifications',
+          tabBarIcon: ({color, size}) => {
             return <Icon name="bell-outline" size={size} color={color} />;
           },
         }}
