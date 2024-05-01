@@ -10,7 +10,6 @@ import {createStackNavigator} from '@react-navigation/stack';
 import MainScreen from './src/Main/MainScreen';
 import TrackerScreen from './src/Trackify/TrackerScreen';
 import AddTracker from './src/Trackify/AddTracker';
-import AddCounter from './src/counter/index';
 import EditTracker from './src/Trackify/EditTracker';
 import NavigationService from './src/route/NavigationService';
 import AppRoutingStack from './src/route/AppRoutingStack';
@@ -18,7 +17,6 @@ import AppRoutingStack from './src/route/AppRoutingStack';
 const Stack = createStackNavigator();
 // const AppContainer = createNativeStackNavigator();
 import React from 'react';
-import type {PropsWithChildren} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -38,12 +36,15 @@ import {
 } from 'react-native/Libraries/NewAppScreen';
 import BottomStack from './src/BottomNavigation';
 import {PaperProvider} from 'react-native-paper';
+import UpdateCounter from './src/counter/UpdateCounter';
+import mobileAds from 'react-native-google-mobile-ads';
 
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
-
-function App(): JSX.Element {
+mobileAds()
+  .initialize()
+  .then(adapterStatuses => {
+    // Initialization complete!
+  });
+function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
   const backgroundStyle = {
@@ -51,8 +52,8 @@ function App(): JSX.Element {
   };
 
   return (
-    <NavigationContainer>
-      <PaperProvider>
+    <PaperProvider>
+      <NavigationContainer>
         <Stack.Navigator
           initialRouteName="BottomStack"
           screenOptions={{
@@ -68,7 +69,7 @@ function App(): JSX.Element {
             //   title: 'Awesome app',
             // }}
           />
-           <Stack.Screen
+          <Stack.Screen
             name="MainScreen"
             component={MainScreen}
             // options={{
@@ -90,8 +91,8 @@ function App(): JSX.Element {
             // }}
           />
           <Stack.Screen
-            name="Counter"
-            component={AddCounter}
+            name="UpdateCounter"
+            component={UpdateCounter}
             // options={{
             //   title: 'Add new Habit',
             // }}
@@ -121,9 +122,8 @@ function App(): JSX.Element {
       </ScrollView>
     </SafeAreaView> */}
         </Stack.Navigator>
-     
-      </PaperProvider>
-    </NavigationContainer>
+      </NavigationContainer>
+    </PaperProvider>
   );
 }
 

@@ -1,0 +1,209 @@
+import React from 'react';
+import {
+  View,
+  SafeAreaView,
+  ScrollView,
+  Image,
+  ImageBackground,
+  TouchableOpacity,
+  Alert,
+  TextInput,
+  StyleSheet,
+  Vibration,
+} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Dimensions} from 'react-native';
+import {BottomNavigation, Text} from 'react-native-paper';
+import {Button, Menu, Divider, PaperProvider, Icon} from 'react-native-paper';
+
+import {useFocusEffect} from '@react-navigation/native';
+import {Appbar} from 'react-native-paper';
+
+const GLOBALS = require('../settings/Globals');
+const deviceWidth = Dimensions.get('window').width;
+export default function UpdateCounter(props) {
+  const [state, setState] = React.useState({
+    allTracks: [],
+    track: {
+      id: 0,
+      title: '',
+      selectedPlan: '',
+      donePercent: 0,
+      markedDates: [],
+    },
+    idCount: 0,
+    selectedPlanOption: '',
+    loading: true,
+  });
+
+  const [counter, setCounter] = React.useState(0);
+  const [lifetime, setlifetime] = React.useState(0);
+  const [todayDate, setTodayDate] = React.useState(0);
+  const [counterId, setCounterId] = React.useState(null);
+  const [CounterTitle, setCounterTitle] = React.useState(null);
+  useFocusEffect(
+    React.useCallback(() => {
+      loadCounter();
+      state.focusListener = null;
+      Date.prototype.yyyymmdd = function () {
+        let mm = new Date().getMonth() + 1;
+        let dd = new Date().getDate();
+        return [
+          new Date().getFullYear(),
+          (mm > 9 ? '' : '0') + mm,
+          (dd > 9 ? '' : '0') + dd,
+        ].join('-');
+      };
+      let data = String(new Date().yyyymmdd());
+      setTodayDate(data);
+      //   return () => props.navigation.goBack();
+    }, [props]),
+  );
+
+  const loadCounter = async () => {
+    try {
+      const params = props.route.params;
+      setCounterTitle(params.title);
+      setCounterId(params.id);
+      let counters = await AsyncStorage.getItem('counters');
+      let currCounter = 0;
+      if (counters) {
+        console.log('data', todayDate);
+        let trackParse = JSON.parse(counters);
+        const total = Object.values(trackParse[params.id]['data'] ?? {}).reduce(
+          (a, v) => a + v,
+          0,
+        );
+        if (
+          trackParse[params.id]['data'] &&
+          trackParse[params.id]['data'][todayDate]
+        ) {
+          currCounter = trackParse[params.id]['data'][todayDate];
+        } else {
+          trackParse[params.id]['data'][todayDate] = currCounter;
+        }
+        setCounter(currCounter);
+        setlifetime(total);
+        await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+      } else {
+        // let data = String(new Date().yyyymmdd());
+        // console.log('data', data);
+        // counters = {};
+        // setCounter(currCounter);
+        // counters[data] = currCounter;
+        // await AsyncStorage.setItem('counters', JSON.stringify(counters));
+      }
+    } catch (err) {
+      alert(err);
+    }
+  };
+
+  const updateCounter = async value => {
+    try {
+      Vibration.vibrate(100);
+      const currCounter = counter + value;
+      let counters = await AsyncStorage.getItem('counters');
+      if (counters) {
+        let data = String(new Date().yyyymmdd());
+        console.log('data', data);
+        let trackParse = JSON.parse(counters);
+        trackParse[counterId]['data'][todayDate] = currCounter;
+        setCounter(currCounter);
+        await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+      }
+    } catch (err) {
+      alert(err);
+    }
+  };
+  const [visible, setVisible] = React.useState(false);
+
+  const openMenu = () => setVisible(true);
+
+  const closeMenu = () => setVisible(false);
+  return (
+    <>
+      <Appbar.Header>
+        <Appbar.BackAction onPress={() => props.navigation.goBack()} />
+        <Appbar.Content title={CounterTitle} />
+
+        <Menu
+          visible={visible}
+          onDismiss={closeMenu}
+          anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
+          <Menu.Item onPress={() => {}} title="Reset today" />
+          <Menu.Item onPress={() => {}} title="Reset lifetime counter" />
+          <Menu.Item onPress={() => {}} title="View history" />
+          <Menu.Item onPress={() => {}} title="Settings" />
+        </Menu>
+      </Appbar.Header>
+      <View
+        style={{
+          padding: 10,
+          backgroundColor: '#171717',
+          height: '100%',
+          alignItems: 'center',
+        }}>
+        <Text style={{fontSize: 16}}> Current session date: {todayDate}</Text>
+        <Text style={{fontSize: 54}}>{counter}</Text>
+        <View style={{flexDirection: 'row', alignItems: 'center', padding: 2}}>
+          <Text style={styles.normalText}>Today : </Text>
+          <Text style={styles.normalText}>{counter}</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            padding: 2,
+            marginBottom: 10,
+          }}>
+          <Text style={styles.normalText}>LifeTime : </Text>
+          <Text style={styles.normalText}>{lifetime}</Text>
+        </View>
+        <TouchableOpacity
+          style={{
+            width: deviceWidth / 4,
+            height: deviceWidth / 4,
+            backgroundColor: '#f2683a',
+            borderRadius: 999,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 10,
+          }}
+          onPress={() => updateCounter(-1)}>
+          <Icon source="minus" size={20} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            width: deviceWidth / 1.5,
+            height: deviceWidth / 1.5,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: '#f2683a',
+            borderRadius: 999,
+          }}
+          onPress={() => updateCounter(1)}>
+          <Icon source="plus" size={20} />
+        </TouchableOpacity>
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  normalText: {
+    fontSize: 20,
+    color: '#a6a3a2',
+  },
+  sectionTitle: {
+    fontSize: 24,
+    fontWeight: '600',
+  },
+  sectionDescription: {
+    marginTop: 8,
+    fontSize: 18,
+    fontWeight: '400',
+  },
+  highlight: {
+    fontWeight: '700',
+  },
+});

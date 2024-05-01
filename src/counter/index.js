@@ -14,14 +14,22 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dimensions} from 'react-native';
 import {BottomNavigation, Text} from 'react-native-paper';
-import {Button, Menu, Divider, PaperProvider, Icon} from 'react-native-paper';
-
+import {
+  Button,
+  Modal,
+  Menu,
+  Divider,
+  PaperProvider,
+  Icon,
+} from 'react-native-paper';
+import {v4 as uuidv4} from 'uuid';
 import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
+import BannerAdContainer from '../Ads/BannerAd';
 
 const GLOBALS = require('../settings/Globals');
 const deviceWidth = Dimensions.get('window').width;
-export default function AddCounter(props) {
+export default function Counters(props) {
   const [state, setState] = React.useState({
     allTracks: [],
     track: {
@@ -36,12 +44,13 @@ export default function AddCounter(props) {
     loading: true,
   });
 
-  const [counter, setCounter] = React.useState(0);
-  const [lifetime, setlifetime] = React.useState(0);
+  //   const [counter, setCounter] = React.useState(0);
+  //   const [lifetime, setlifetime] = React.useState(0);
   const [todayDate, setTodayDate] = React.useState(0);
+  const [allCounters, setAllCounters] = React.useState(null);
   useFocusEffect(
     React.useCallback(() => {
-      loadCounter();
+      //   loadCounter();
       state.focusListener = null;
       Date.prototype.yyyymmdd = function () {
         let mm = new Date().getMonth() + 1;
@@ -52,127 +61,180 @@ export default function AddCounter(props) {
           (dd > 9 ? '' : '0') + dd,
         ].join('-');
       };
+      async function loadCounter() {
+        let counters = await AsyncStorage.getItem('counters');
+
+        if (counters) {
+          counters = JSON.parse(counters);
+          setAllCounters(counters);
+        }
+      }
+      loadCounter();
       let data = String(new Date().yyyymmdd());
       setTodayDate(data);
+
       //   return () => props.navigation.goBack();
     }, [props]),
   );
 
-  const loadCounter = async () => {
-    try {
-      let counters = await AsyncStorage.getItem('counters');
-      let currCounter = 0;
-      if (counters) {
-        let data = String(new Date().yyyymmdd());
-        console.log('data', data);
-        let trackParse = JSON.parse(counters);
-        const total = Object.values(trackParse).reduce((a, v) => a + v, 0);
-        if (trackParse[data]) {
-          currCounter = trackParse[data];
-        } else {
-          trackParse[data] = currCounter;
-        }
-        setCounter(currCounter);
-        setlifetime(total);
-        await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
-      } else {
-        let data = String(new Date().yyyymmdd());
-        console.log('data', data);
-        counters = {};
-        setCounter(currCounter);
-        counters[data] = currCounter;
-        await AsyncStorage.setItem('counters', JSON.stringify(counters));
-      }
-    } catch (err) {
-      alert(err);
-    }
-  };
+  //   const loadCounter = async () => {
+  //     try {
+  //       let counters = await AsyncStorage.getItem('counters');
+  //       let currCounter = 0;
+  //       if (counters) {
+  //         let data = String(new Date().yyyymmdd());
+  //         console.log('data', data);
+  //         let trackParse = JSON.parse(counters);
+  //         const total = Object.values(trackParse).reduce((a, v) => a + v, 0);
+  //         if (trackParse[data]) {
+  //           currCounter = trackParse[data];
+  //         } else {
+  //           trackParse[data] = currCounter;
+  //         }
+  //         setCounter(currCounter);
+  //         setlifetime(total);
+  //         await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+  //       } else {
+  //         let data = String(new Date().yyyymmdd());
+  //         console.log('data', data);
+  //         counters = {};
+  //         setCounter(currCounter);
+  //         counters[data] = currCounter;
+  //         await AsyncStorage.setItem('counters', JSON.stringify(counters));
+  //       }
+  //     } catch (err) {
+  //       alert(err);
+  //     }
+  //   };
 
-  const updateCounter = async value => {
-    try {
-      Vibration.vibrate(100);
-      const currCounter = counter + value;
-      let counters = await AsyncStorage.getItem('counters');
-      if (counters) {
-        let data = String(new Date().yyyymmdd());
-        console.log('data', data);
-        let trackParse = JSON.parse(counters);
-        trackParse[data] = currCounter;
-        setCounter(currCounter);
-        await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
-      }
-    } catch (err) {
-      alert(err);
-    }
-  };
+  //   const updateCounter = async value => {
+  //     try {
+  //       Vibration.vibrate(100);
+  //       const currCounter = counter + value;
+  //       let counters = await AsyncStorage.getItem('counters');
+  //       if (counters) {
+  //         let data = String(new Date().yyyymmdd());
+  //         console.log('data', data);
+  //         let trackParse = JSON.parse(counters);
+  //         trackParse[data] = currCounter;
+  //         setCounter(currCounter);
+  //         await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+  //       }
+  //     } catch (err) {
+  //       alert(err);
+  //     }
+  //   };
   const [visible, setVisible] = React.useState(false);
-
+  const [open, setOpen] = React.useState(false);
+  const [title, setTitle] = React.useState('');
+  const containerStyle = {
+    backgroundColor: '#595857',
+    margin: 20,
+    padding: 20,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  };
+  const showModal = () => setOpen(true);
+  const hideModal = () => setOpen(false);
   const openMenu = () => setVisible(true);
 
   const closeMenu = () => setVisible(false);
+
+  const createCounter = async () => {
+    if (!title || title.trim() == '') {
+      console.error('sdasdasdasd');
+      alert('Please enter valid title!');
+    }
+    let counters = await AsyncStorage.getItem('counters');
+    const id = Math.random() * 10000;
+    console.log('uuid ', id);
+    counters = counters ? JSON.parse(counters) : {};
+    counters[id] = {title: title, data: {}};
+    setAllCounters(counters);
+    await AsyncStorage.setItem('counters', JSON.stringify(counters));
+    setOpen(false);
+  };
   return (
     <>
       <Appbar.Header>
-        <Appbar.BackAction onPress={() => {}} />
-        <Appbar.Content title="Title" />
-
+        <Appbar.Content title="Counters" />
+        <Appbar.Action icon="plus" onPress={showModal} />
         <Menu
           visible={visible}
           onDismiss={closeMenu}
           anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
-          <Menu.Item onPress={() => {}} title="Reset today" />
-          <Menu.Item onPress={() => {}} title="Reset lifetime counter" />
-          <Menu.Item onPress={() => {}} title="View history" />
           <Menu.Item onPress={() => {}} title="Settings" />
         </Menu>
       </Appbar.Header>
+      <BannerAdContainer />
+      <Modal
+        visible={open}
+        onDismiss={hideModal}
+        contentContainerStyle={containerStyle}>
+        {/* <Text style={{}}>Title</Text> */}
+        <TextInput
+          label="Title"
+          value={title}
+          placeholder="Enter your counter title"
+          style={{
+            backgroundColor: '#4f5052',
+            color: '#fff',
+            padding: 7,
+            marginBottom: 10,
+            width: '100%',
+          }}
+          onChangeText={text => setTitle(text)}
+        />
+        <Button
+          style={{padding: 2, backgroundColor: '#3b3838', width: 200}}
+          onPress={createCounter}>
+          <Text>Create Counter</Text>
+        </Button>
+      </Modal>
       <View
         style={{
           padding: 10,
           height: '100%',
           alignItems: 'center',
         }}>
-        <Text style={{fontSize: 16}}> Current session date: {todayDate}</Text>
-        <Text style={{fontSize: 54}}>{counter}</Text>
-        <View style={{flexDirection: 'row', alignItems: 'center', padding: 2}}>
-          <Text style={styles.normalText}>Today : </Text>
-          <Text style={styles.normalText}>{counter}</Text>
-        </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: 2,
-            marginBottom: 10,
-          }}>
-          <Text style={styles.normalText}>LifeTime : </Text>
-          <Text style={styles.normalText}>{lifetime}</Text>
-        </View>
-        <TouchableOpacity
-          style={{
-            width: deviceWidth / 4,
-            height: deviceWidth / 4,
-            backgroundColor: '#f2683a',
-            borderRadius: 999,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: 10,
-          }}
-          onPress={() => updateCounter(-1)}>
-          <Icon source="minus" size={20} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            width: deviceWidth / 1.5,
-            height: deviceWidth / 1.5,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: '#f2683a',
-            borderRadius: 999,
-          }}
-          onPress={() => updateCounter(1)}>
-          <Icon source="plus" size={20} />
-        </TouchableOpacity>
+        {allCounters ? (
+          Object.keys(allCounters).map(counterId => (
+            <TouchableOpacity
+              key={counterId}
+              onPress={() =>
+                props.navigation.navigate('UpdateCounter', {
+                  id: counterId,
+                  title: allCounters[counterId]['title'],
+                })
+              }
+              style={{
+                backgroundColor: '#595857',
+                padding: 20,
+                width: deviceWidth - 50,
+                borderRadius: 10,
+              }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}>
+                <View>
+                  <Text style={{fontSize: 20}}>
+                    {allCounters[counterId]['title'] ?? 'Counter'}
+                  </Text>
+                  <Text>
+                    Today's count: {allCounters[counterId][todayDate] ?? 0}
+                  </Text>
+                </View>
+                <Icon source={'chevron-right'} size={30} />
+              </View>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <Text>No counters found. Please create one!</Text>
+        )}
       </View>
     </>
   );

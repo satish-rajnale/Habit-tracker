@@ -1,9 +1,8 @@
 import * as React from 'react';
 import {BottomNavigation, Text} from 'react-native-paper';
 import MainScreen from './Main/MainScreen';
-import Counter from "./counter/index"
+import Counters from './counter/index';
 const MusicRoute = () => <Text>Music</Text>;
-
 
 const RecentsRoute = () => <Text>Recents</Text>;
 
@@ -30,7 +29,7 @@ const BottomStack = props => {
 
   const renderScene = BottomNavigation.SceneMap({
     music: () => MainScreen(props),
-    counter: Counter,
+    counter: () => Counters(props),
     recents: RecentsRoute,
     notifications: NotificationsRoute,
   });
