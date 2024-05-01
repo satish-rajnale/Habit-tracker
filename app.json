@@ -4,7 +4,7 @@
     "slug": "habit-hive",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/habit-hive-high-resolution-logo-transparent.png",
+    "icon": "./assets/habit-icon.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/habit-hive-high-resolution-logo-transparent.png",
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/habit-hive-high-resolution-logo-transparent.png",
+        "foregroundImage": "./assets/habit-icon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.habithive"

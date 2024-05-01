@@ -38,6 +38,7 @@ import BottomStack from './src/BottomNavigation';
 import {PaperProvider} from 'react-native-paper';
 import UpdateCounter from './src/counter/UpdateCounter';
 import mobileAds from 'react-native-google-mobile-ads';
+import CounterHistory from './src/counter/CounterHistory';
 
 mobileAds()
   .initialize()
@@ -69,41 +70,12 @@ function App() {
             //   title: 'Awesome app',
             // }}
           />
-          <Stack.Screen
-            name="MainScreen"
-            component={MainScreen}
-            // options={{
-            //   title: 'Awesome app',
-            // }}
-          />
-          <Stack.Screen
-            name="TrackerScreen"
-            component={TrackerScreen}
-            // options={{
-            //   title: 'Awesome app',
-            // }}
-          />
-          <Stack.Screen
-            name="AddTracker"
-            component={AddTracker}
-            // options={{
-            //   title: 'Add new Habit',
-            // }}
-          />
-          <Stack.Screen
-            name="UpdateCounter"
-            component={UpdateCounter}
-            // options={{
-            //   title: 'Add new Habit',
-            // }}
-          />
-          <Stack.Screen
-            name="EditTracker"
-            component={EditTracker}
-            // options={{
-            //   title: 'Add new Habit',
-            // }}
-          />
+          <Stack.Screen name="MainScreen" component={MainScreen} />
+          <Stack.Screen name="TrackerScreen" component={TrackerScreen} />
+          <Stack.Screen name="AddTracker" component={AddTracker} />
+          <Stack.Screen name="UpdateCounter" component={UpdateCounter} />
+          <Stack.Screen name="EditTracker" component={EditTracker} />
+          <Stack.Screen name="CounterHistory" component={CounterHistory} />
           {/* 
       <StatusBar
         barStyle={isDarkMode ? 'light-content' : 'dark-content'}

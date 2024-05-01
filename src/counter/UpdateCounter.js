@@ -124,7 +124,8 @@ export default function UpdateCounter(props) {
       let counters = await AsyncStorage.getItem('counters');
       let currCounter = 0;
       if (counters) {
-        console.log('data', todayDate);
+        let data = String(new Date().yyyymmdd());
+        console.log('data', data);
         let trackParse = JSON.parse(counters);
         const total = Object.values(trackParse[params.id]['data'] ?? {}).reduce(
           (a, v) => a + v,
@@ -132,11 +133,11 @@ export default function UpdateCounter(props) {
         );
         if (
           trackParse[params.id]['data'] &&
-          trackParse[params.id]['data'][todayDate]
+          trackParse[params.id]['data'][data]
         ) {
-          currCounter = trackParse[params.id]['data'][todayDate];
+          currCounter = trackParse[params.id]['data'][data];
         } else {
-          trackParse[params.id]['data'][todayDate] = currCounter;
+          trackParse[params.id]['data'][data] = currCounter;
         }
         setCounter(currCounter);
         setlifetime(total);
@@ -154,6 +155,35 @@ export default function UpdateCounter(props) {
     }
   };
 
+  const resetToday = async () => {
+    setCounter(0);
+    let counters = await AsyncStorage.getItem('counters');
+    let trackParse = JSON.parse(counters);
+    trackParse[counterId]['data'][todayDate] = 0;
+    await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+    calculateTotal();
+    setVisible(false);
+  };
+
+  const clearHistory = async () => {
+    let counters = await AsyncStorage.getItem('counters');
+    let trackParse = JSON.parse(counters);
+    trackParse[counterId]['data'][todayDate] = 0;
+    await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+    calculateTotal();
+    setVisible(false);
+  };
+
+  const calculateTotal = async () => {
+    let counters = await AsyncStorage.getItem('counters');
+    let trackParse = JSON.parse(counters);
+    const total = Object.values(trackParse[counterId]['data'] ?? {}).reduce(
+      (a, v) => a + v,
+      0,
+    );
+    setlifetime(total);
+  };
+
   const updateCounter = async value => {
     try {
       Vibration.vibrate(100);
@@ -163,12 +193,11 @@ export default function UpdateCounter(props) {
       }
       let counters = await AsyncStorage.getItem('counters');
       if (counters) {
-        let data = String(new Date().yyyymmdd());
-        console.log('data', data);
         let trackParse = JSON.parse(counters);
         trackParse[counterId]['data'][todayDate] = currCounter;
         setCounter(currCounter);
         await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
+        console.log(trackParse);
       }
     } catch (err) {
       alert(err);
@@ -189,9 +218,17 @@ export default function UpdateCounter(props) {
           visible={visible}
           onDismiss={closeMenu}
           anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
-          <Menu.Item onPress={() => {}} title="Reset today" />
-          <Menu.Item onPress={() => {}} title="Reset lifetime counter" />
-          <Menu.Item onPress={() => {}} title="View history" />
+          <Menu.Item onPress={resetToday} title="Reset today" />
+          <Menu.Item
+            onPress={() => {
+              props.navigation.navigate('CounterHistory', {
+                id: counterId,
+                title: CounterTitle,
+              });
+              setVisible(false)
+            }}
+            title="View history"
+          />
           <Menu.Item onPress={() => {}} title="Settings" />
         </Menu>
       </Appbar.Header>
