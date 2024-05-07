@@ -16,7 +16,7 @@ import AppRoutingStack from './src/route/AppRoutingStack';
 
 const Stack = createStackNavigator();
 // const AppContainer = createNativeStackNavigator();
-import React from 'react';
+import React, {useState} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -41,15 +41,38 @@ import mobileAds from 'react-native-google-mobile-ads';
 import CounterHistory from './src/counter/CounterHistory';
 import Settings from './src/settings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {DefaultTheme, ThemeProvider} from 'react-native-paper';
+const LightTheme = {
+  ...DefaultTheme,
+  dark: false,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: '#007bff',
+    background: '#fff',
+    text: '#000',
+  },
+};
 
+
+const DarkTheme = {
+  ...DefaultTheme,
+  dark: true,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: '#ffc107',
+    tabBackground: "#2e2d2d",
+    background: '#000',
+    text: '#fff',
+  },
+};
 mobileAds()
   .initialize()
   .then(adapterStatuses => {
     // Initialization complete!
   });
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
+  const mobileDefaultTheme = useColorScheme() === 'dark';
+  const [isDarkMode, setIsDarkMode] = useState(mobileDefaultTheme);
   const backgroundStyle = {
     backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
   };
@@ -60,36 +83,41 @@ function App() {
         savedSettings = {vibrate: true};
         await AsyncStorage.setItem('settings', JSON.stringify(savedSettings));
       }
+      let themeApplied: any = await AsyncStorage.getItem('theme');
+      if (themeApplied) {
+        setIsDarkMode(themeApplied == 'dark');
+      }
     }
     loadSettings();
   }, []);
 
   return (
     <PaperProvider>
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="BottomStack"
-          screenOptions={{
-            headerShown: false,
-            // headerMode: 'screen',
-            // headerTintColor: 'white',
-            // headerStyle: {backgroundColor: 'tomato'},
-          }}>
-          <Stack.Screen
-            name="BottomStack"
-            component={BottomStack}
-            // options={{
-            //   title: 'Awesome app',
-            // }}
-          />
-          <Stack.Screen name="MainScreen" component={MainScreen} />
-          <Stack.Screen name="TrackerScreen" component={TrackerScreen} />
-          <Stack.Screen name="AddTracker" component={AddTracker} />
-          <Stack.Screen name="UpdateCounter" component={UpdateCounter} />
-          <Stack.Screen name="EditTracker" component={EditTracker} />
-          <Stack.Screen name="CounterHistory" component={CounterHistory} />
-          {/* <Stack.Screen name="Settings" component={Settings} /> */}
-          {/* 
+      <ThemeProvider theme={isDarkMode ? DarkTheme : LightTheme}>
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="BottomStack"
+            screenOptions={{
+              headerShown: false,
+              // headerMode: 'screen',
+              // headerTintColor: 'white',
+              // headerStyle: {backgroundColor: 'tomato'},
+            }}>
+            <Stack.Screen
+              name="BottomStack"
+              component={BottomStack}
+              // options={{
+              //   title: 'Awesome app',
+              // }}
+            />
+            <Stack.Screen name="MainScreen" component={MainScreen} />
+            <Stack.Screen name="TrackerScreen" component={TrackerScreen} />
+            <Stack.Screen name="AddTracker" component={AddTracker} />
+            <Stack.Screen name="UpdateCounter" component={UpdateCounter} />
+            <Stack.Screen name="EditTracker" component={EditTracker} />
+            <Stack.Screen name="CounterHistory" component={CounterHistory} />
+            {/* <Stack.Screen name="Settings" component={Settings} /> */}
+            {/* 
       <StatusBar
         barStyle={isDarkMode ? 'light-content' : 'dark-content'}
         backgroundColor={backgroundStyle.backgroundColor}
@@ -106,8 +134,9 @@ function App() {
         </NavigationContainer>
       </ScrollView>
     </SafeAreaView> */}
-        </Stack.Navigator>
-      </NavigationContainer>
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ThemeProvider>
     </PaperProvider>
   );
 }

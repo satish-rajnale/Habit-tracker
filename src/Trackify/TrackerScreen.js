@@ -163,7 +163,8 @@ export default function TrackerScreen(props) {
   };
 
   const onEditButton = () => {
-    props.navigation.navigate('EditTracker');
+    const params = props.route.params;
+    props.navigation.navigate('EditTracker', {id: params.id, title: params.title});
   };
 
   const selectDays = async (

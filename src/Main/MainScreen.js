@@ -1,22 +1,14 @@
 import React, {useEffect} from 'react';
-import {
-  View,
-  Text,
-  SafeAreaView,
-  Image,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
+import {View, Text, Image, TouchableOpacity} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import AppComponent from '../AppComponent';
 import LoaderScreen from '../Components/LoaderScreen';
-import AppHeader from '../Components/AppHeader';
 import MainScreenStyle from './Style/MainScreenStyle';
-import {ScrollView} from '@react-navigation/native';
-import objToQueryString from '../functions/objToQueryString';
 import {useFocusEffect} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/FontAwesome6';
+import InterstitialAdContainer from '../Ads/InterStitialAd';
+import MyWidget from './Appwidget';
+import {useTheme} from 'react-native-paper';
+
 const myButton = (
   <Icon.Button
     name="facebook"
@@ -27,6 +19,8 @@ const myButton = (
 );
 
 export default function MainScreen(props) {
+  const theme = useTheme();
+
   const [state, setState] = React.useState({
     allTracks: [],
     loading: true,
@@ -78,7 +72,7 @@ export default function MainScreen(props) {
     let returnTracks = [];
 
     if (state.allTracks != null && state.allTracks.length) {
-      state.allTracks.forEach((item) => {
+      state.allTracks.forEach(item => {
         let styleForItem;
         if (item.donePercent > 60 && item.donePercent <= 100) {
           styleForItem = MainScreenStyle.greenStyle;
@@ -152,13 +146,17 @@ export default function MainScreen(props) {
     return <LoaderScreen text="Loading..." />;
   } else {
     return (
-      <View style={MainScreenStyle.body}>
-        <AppHeader navigation={props.navigation} />
-        <View style={MainScreenStyle.container}>
-          <View style={MainScreenStyle.subtitle}>
+      <View
+        style={{
+          ...MainScreenStyle.body,
+          backgroundColor: theme.colors.background,
+        }}>
+        {/* <AppHeader navigation={props.navigation} /> */}
+        <View style={{...MainScreenStyle.container, marginTop: 20}}>
+          <View style={{...MainScreenStyle.subtitle, paddingHorizontal: 20}}>
             <View style={{flex: 1}}>
               <Text style={MainScreenStyle.subtitleText}>
-                Stay on track with your Trackify
+                Stay on track with your Tracker
               </Text>
             </View>
             <View style={{flex: 1, alignItems: 'flex-end'}}>
@@ -172,6 +170,8 @@ export default function MainScreen(props) {
               </TouchableOpacity>
             </View>
           </View>
+          <MyWidget />
+          <InterstitialAdContainer />
           {tracksBlocks()}
         </View>
       </View>

@@ -1,6 +1,8 @@
 import {StyleSheet} from 'react-native';
 // import { ifIphoneX } from 'react-native-iphone-x-helper';
 
+
+
 const MainScreenStyle = StyleSheet.create({
   body: {
     backgroundColor: '#171717',
@@ -30,15 +32,15 @@ const MainScreenStyle = StyleSheet.create({
   },
   addButton: {
     backgroundColor: '#2ecc71',
-    width: 75,
-    height: 75,
+    width: 55,
+    height: 55,
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addButtonText: {
-    width: 30,
-    height: 30,
+    width: 20,
+    height: 20,
     resizeMode: 'contain',
   },
   trackBlock: {

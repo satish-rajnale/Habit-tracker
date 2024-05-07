@@ -154,6 +154,10 @@ export default function UpdateCounter(props) {
         }
         setCounter(currCounter);
         setlifetime(total);
+        // trackParse[params.id]['data']["2024-04-29"] = 20
+        // trackParse[params.id]['data']["2024-04-25"] = 10
+        // trackParse[params.id]['data']["2024-04-22"] = 15
+        // trackParse[params.id]['data']["2024-04-21"] = 20
         await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
       } else {
         // let data = String(new Date().yyyymmdd());

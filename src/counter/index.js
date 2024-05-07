@@ -20,9 +20,11 @@ import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
 import BannerAdContainer from '../Ads/BannerAd';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
-
+import {useTheme} from 'react-native-paper';
 const deviceWidth = Dimensions.get('window').width;
 export default function Counters(props) {
+  const theme = useTheme();
+
   const [state, setState] = React.useState({
     allTracks: [],
     track: {
@@ -150,10 +152,14 @@ export default function Counters(props) {
   };
   return (
     <>
-      <Appbar.Header>
-        <Appbar.Content title="Counters" />
-        <Appbar.Action icon="plus" onPress={showModal} />
-        <Menu
+      <Appbar.Header style={{backgroundColor: theme.colors.tabBackground}}>
+        <Appbar.Content color={theme.colors.text} title="Counters" />
+        <Appbar.Action
+          icon="plus"
+          color={theme.colors.text}
+          onPress={showModal}
+        />
+        {/* <Menu
           visible={visible}
           onDismiss={closeMenu}
           anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
@@ -164,7 +170,7 @@ export default function Counters(props) {
             }}
             title="Settings"
           />
-        </Menu>
+        </Menu> */}
       </Appbar.Header>
       <View style={MainScreenStyle.body}>
         <Portal>
@@ -178,7 +184,7 @@ export default function Counters(props) {
               placeholder="Enter your counter title"
               style={{
                 backgroundColor: '#4f5052',
-                color: '#fff',
+                color: theme.colors.text,
                 padding: 7,
                 marginBottom: 10,
                 width: '100%',
@@ -186,9 +192,14 @@ export default function Counters(props) {
               onChangeText={text => setTitle(text)}
             />
             <Button
-              style={{padding: 2, backgroundColor: '#3b3838', width: 200}}
+              style={{
+                padding: 2,
+                backgroundColor: '#3b3838',
+                color: theme.colors.text,
+                width: 200,
+              }}
               onPress={createCounter}>
-              <Text>Create Counter</Text>
+              <Text style={{color: theme.colors.text}}>Create Counter</Text>
             </Button>
           </Modal>
         </Portal>
@@ -223,15 +234,15 @@ export default function Counters(props) {
                       alignItems: 'center',
                     }}>
                     <View>
-                      <Text style={{fontSize: 20}}>
+                      <Text style={{fontSize: 20, color: theme.colors.text}}>
                         {allCounters[counterId]['title'] ?? 'Counter'}
                       </Text>
-                      <Text>
+                      <Text style={{color: theme.colors.text}}>
                         Today's count:{' '}
                         {allCounters[counterId]['data'][todayDate] ?? 0}
                       </Text>
                     </View>
-                    <Icon source={'chevron-right'} size={30} />
+                    <Icon color={theme.colors.text} source={'chevron-right'} size={30} />
                   </View>
                 </TouchableOpacity>
               ))

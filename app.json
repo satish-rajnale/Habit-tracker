@@ -1,31 +1,50 @@
 {
   "expo": {
-    "name": "habit-hive",
-    "slug": "habit-hive",
+    "name": "Skealm",
+    "slug": "Skealm",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/habit-icon.png",
+    "icon": "./assets/file.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/habit-hive-high-resolution-logo-transparent.png",
+      "image": "./assets/skealm-high-resolution-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.habithive"
+      "bundleIdentifier": "com.skealm"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/habit-icon.png",
+        "foregroundImage": "./assets/file.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.habithive"
+      "package": "com.skealm"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "react-native-android-widget",
+        {
+          "fonts": ["./assets/fonts/Inter-Medium.ttf"],
+          "widgets": [
+            {
+              "name": "Hello",
+              "label": "My Hello Widget",
+              "minWidth": "320dp",
+              "minHeight": "120dp",
+              "description": "This is my first widget",
+              "previewImage": "./assets/hello.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
+    ]
   },
   "react-native-google-mobile-ads": {
     "android_app_id": "ca-app-pub-6778958964832979~3559322000",

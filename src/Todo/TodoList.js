@@ -1,10 +1,11 @@
 import {ScrollView, StyleSheet, View} from 'react-native';
-import {Text, Divider, SegmentedButtons} from 'react-native-paper';
-import {useState} from 'react';
+import {Text, Divider, SegmentedButtons, useTheme} from 'react-native-paper';
+import {useEffect, useState} from 'react';
 import TodoItem from './TodoItem';
 import TodoForm from './TodoForm';
 import uuid from 'react-native-uuid';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const initialTodos = [];
 
 const FILTER_MAP = {
@@ -14,8 +15,9 @@ const FILTER_MAP = {
 };
 
 const TodoList = () => {
+  const theme = useTheme();
   const [todos, setTodos] = useState(initialTodos);
-  const [filter, setFilter] = useState('All');
+  const [filter, setFilter] = useState('Active');
 
   const removeTodo = id => {
     setTodos(prevTodos => {
@@ -23,17 +25,27 @@ const TodoList = () => {
     });
   };
 
-  const addTodo = text => {
-    setTodos(prevTodos => {
-      return [
-        ...prevTodos,
-        {
-          text: text,
-          id: uuid.v4(),
-          completed: false,
-        },
-      ];
-    });
+  useEffect(() => {
+    async function loadTodos() {
+      const storedTodos = await AsyncStorage.getItem('todos');
+      if (storedTodos) {
+        setTodos(JSON.parse(storedTodos));
+      }
+    }
+    loadTodos();
+  }, []);
+
+  const addTodo = async text => {
+    const newList = [
+      ...todos,
+      {
+        text: text,
+        id: uuid.v4(),
+        completed: false,
+      },
+    ];
+    setTodos(newList);
+    await AsyncStorage.setItem('todos', JSON.stringify(newList));
   };
 
   const toggleTodo = id => {
@@ -59,9 +71,14 @@ const TodoList = () => {
       />
     ));
 
+  const buttonStyles = {
+    checkedColor: 'red',
+    uncheckedColor: "white"
+  };
+
   return (
     <View style={MainScreenStyle.onlyBody}>
-      <Text  style={styles.heading}>
+      <Text style={{...styles.heading, color: theme.colors.text}}>
         what's on the docket for today?
       </Text>
       <TodoForm addTodo={addTodo} />
@@ -69,7 +86,9 @@ const TodoList = () => {
         <ScrollView style={{marginTop: 10}}>{taskList}</ScrollView>
       ) : (
         <ScrollView style={{paddingTop: 50}}>
-          <Text variant="titleLarge" style={{textAlign: 'center'}}>
+          <Text
+            variant="titleLarge"
+            style={{textAlign: 'center', color: theme.colors.text}}>
             your list is empty
           </Text>
         </ScrollView>
@@ -79,23 +98,27 @@ const TodoList = () => {
         <SegmentedButtons
           value={filter}
           onValueChange={setFilter}
+          textColor="red"
           theme={{
             colors: {
-              secondaryContainer: '#f7b9a1',
+              secondaryContainer: '#236e2d',
             },
           }}
           buttons={[
             {
               value: 'All',
               label: 'All',
+              ...buttonStyles,
             },
             {
               value: 'Active',
               label: 'Active',
+              ...buttonStyles,
             },
             {
               value: 'Completed',
               label: 'Completed',
+              ...buttonStyles,
             },
           ]}
         />
@@ -110,9 +133,8 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 10,
     paddingHorizontal: 15,
-    fontSize:20,
+    fontSize: 20,
     backgroundColor: '#eb5e28',
-    color: 'white',
   },
   bottomBtns: {
     justifyContent: 'center',
