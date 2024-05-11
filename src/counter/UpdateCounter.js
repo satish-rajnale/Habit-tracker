@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useContext, useEffect} from 'react';
 import {
   View,
   SafeAreaView,
@@ -13,15 +13,17 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dimensions} from 'react-native';
-import {BottomNavigation, Text} from 'react-native-paper';
-import {Button, Menu, Divider, PaperProvider, Icon} from 'react-native-paper';
+import {Button, Menu, Modal, Portal, Text, Icon} from 'react-native-paper';
 import Sound from 'react-native-sound';
 import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
 import {Asset} from 'expo-asset';
+import {ThemeContext} from '../../theme';
+import BannerAdContainer from '../Ads/BannerAd';
 
 const deviceWidth = Dimensions.get('window').width;
 export default function UpdateCounter(props) {
+  const {theme} = useContext(ThemeContext);
   const [state, setState] = React.useState({
     allTracks: [],
     track: {
@@ -108,6 +110,7 @@ export default function UpdateCounter(props) {
   const [counter, setCounter] = React.useState(0);
   const [lifetime, setlifetime] = React.useState(0);
   const [todayDate, setTodayDate] = React.useState(0);
+  const [modalOpen, setModalOpen] = React.useState(false);
   const [counterId, setCounterId] = React.useState(null);
   const [CounterTitle, setCounterTitle] = React.useState(null);
   useFocusEffect(
@@ -228,18 +231,69 @@ export default function UpdateCounter(props) {
   const openMenu = () => setVisible(true);
 
   const closeMenu = () => setVisible(false);
+  const containerStyle = {
+    backgroundColor: theme.values.colors.background,
+    margin: 20,
+    padding: 20,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  };
+  const updateCounterTitle = async () => {
+    if (!CounterTitle || CounterTitle.trim() == '') {
+      console.error('sdasdasdasd');
+      alert('Please enter valid title!');
+    }
+    let counters = await AsyncStorage.getItem('counters');
+    counters = JSON.parse(counters);
+
+    counters[counterId]['title'] = CounterTitle;
+    await AsyncStorage.setItem('counters', JSON.stringify(counters));
+    setModalOpen(false);
+  };
   return (
     <>
-      <Appbar.Header>
-        <Appbar.BackAction onPress={() => props.navigation.goBack()} />
-        <Appbar.Content title={CounterTitle} />
+      <Appbar.Header
+        style={{backgroundColor: theme.values.colors.tabBackground}}>
+        <Appbar.BackAction
+          color={theme.values.colors.text}
+          onPress={() => props.navigation.goBack()}
+        />
+        <Appbar.Content title={CounterTitle} color={theme.values.colors.text} />
 
         <Menu
           visible={visible}
+          contentStyle={{
+            backgroundColor: theme.values.colors.tabBackground,
+            color: theme.values.colors.text,
+          }}
+          style={{
+            backgroundColor: theme.values.colors.tabBackground,
+            color: theme.values.colors.text,
+          }}
           onDismiss={closeMenu}
-          anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
-          <Menu.Item onPress={resetToday} title="Reset today" />
+          anchor={
+            <Appbar.Action
+              color={theme.values.colors.text}
+              icon="dots-vertical"
+              onPress={openMenu}
+            />
+          }>
           <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={() => {
+              setModalOpen(true);
+              closeMenu();
+            }}
+            title="Rename counter"
+          />
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={resetToday}
+            title="Reset today"
+          />
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
             onPress={() => {
               props.navigation.navigate('CounterHistory', {
                 id: counterId,
@@ -249,18 +303,28 @@ export default function UpdateCounter(props) {
             }}
             title="View history"
           />
-          <Menu.Item onPress={DeleteCounter} title="Delete" />
+
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={DeleteCounter}
+            title="Delete"
+          />
         </Menu>
       </Appbar.Header>
       <View
         style={{
           padding: 10,
-          backgroundColor: '#171717',
+          backgroundColor: theme.values.colors.background,
           height: '100%',
           alignItems: 'center',
         }}>
-        <Text style={{fontSize: 16}}> Current session date: {todayDate}</Text>
-        <Text style={{fontSize: 54}}>{counter}</Text>
+        <Text style={{fontSize: 16, color: theme.values.colors.text}}>
+          {' '}
+          Current session date: {todayDate}
+        </Text>
+        <Text style={{fontSize: 54, color: theme.values.colors.text}}>
+          {counter}
+        </Text>
         <View style={{flexDirection: 'row', alignItems: 'center', padding: 2}}>
           <Text style={styles.normalText}>Today : </Text>
           <Text style={styles.normalText}>{counter}</Text>
@@ -300,6 +364,43 @@ export default function UpdateCounter(props) {
           onPress={() => updateCounter(1)}>
           <Icon source="plus" size={20} />
         </TouchableOpacity>
+        <Portal>
+          <Modal
+            visible={modalOpen}
+            onDismiss={() => {
+              setModalOpen(false);
+              closeMenu();
+            }}
+            contentContainerStyle={containerStyle}>
+            <TextInput
+              label="Title"
+              value={CounterTitle}
+              placeholder="Enter your counter title"
+              style={{
+                backgroundColor: theme.values.colors.tabBackground,
+                color: theme.values.colors.text,
+                padding: 7,
+                marginBottom: 10,
+                borderRadius: 10,
+                width: '100%',
+              }}
+              onChangeText={text => setCounterTitle(text)}
+            />
+            <Button
+              style={{
+                padding: 2,
+                backgroundColor: '#f2683a',
+                color: theme.values.colors.text,
+                width: 150,
+                marginTop: 20,
+                borderRadius: 10,
+              }}
+              onPress={updateCounterTitle}>
+              <Text style={{color: theme.values.colors.text}}>Save</Text>
+            </Button>
+          </Modal>
+        </Portal>
+        <BannerAdContainer />
       </View>
     </>
   );

@@ -1,4 +1,10 @@
-import React, {useEffect, Component, useCallback} from 'react';
+import React, {
+  useEffect,
+  Component,
+  useCallback,
+  useContext,
+  useState,
+} from 'react';
 import {
   View,
   Text,
@@ -12,25 +18,28 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // import AppComponent from '../AppComponent';
-import {Calendar, CalendarList, Agenda} from 'react-native-calendars';
+import {Calendar} from 'react-native-calendars';
 import {LocaleConfig} from 'react-native-calendars';
 import {isWeekend} from 'date-fns';
-import {useFocusEffect} from '@react-navigation/native';
 
 import LoaderScreen from '../Components/LoaderScreen';
 // import objToQueryString from '../functions/objToQueryString';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
 import TrackerScreenStyle from '../Trackify/Style/TrackerScreenStyle';
 import {ifIphoneX} from 'react-native-iphone-x-helper';
-
+import {ThemeContext} from '../../theme';
+import {Appbar} from 'react-native-paper';
 
 export default function TrackerScreen(props) {
+  const {theme} = useContext(ThemeContext);
+
   const [state, setState] = React.useState({
     track: {
       id: 0,
       title: '',
       selectedPlan: '',
       donePercent: 0,
+      percentByMonth: {},
       markedDates: [],
     },
     trackId: 0,
@@ -93,7 +102,7 @@ export default function TrackerScreen(props) {
       const track = await AsyncStorage.getItem('allTracks');
       let trackParse = JSON.parse(track);
       const params = props.route.params;
-      console.log('trackParse', trackParse, params.id);
+      // console.log('trackParse', trackParse, params.id);
       const item = trackParse.find(i => i.id == params.id);
       if (track != null) {
         setState({
@@ -118,6 +127,7 @@ export default function TrackerScreen(props) {
         }
         return i;
       });
+
       // trackParse[indexTrack] = state.track;
       await AsyncStorage.setItem('allTracks', JSON.stringify(newTracks));
     } catch (err) {
@@ -137,14 +147,8 @@ export default function TrackerScreen(props) {
               const allTracks = await AsyncStorage.getItem('allTracks');
 
               let allTracksParse = JSON.parse(allTracks);
+              console.log('allTracksParse', allTracksParse);
               let trackIndex = allTracksParse.findIndex(i => i.id == id);
-              console.log(
-                'state index',
-                state.trackId,
-                trackIndex,
-                allTracksParse,
-              );
-
               allTracksParse.splice(trackIndex, 1);
               await AsyncStorage.setItem(
                 'allTracks',
@@ -164,7 +168,10 @@ export default function TrackerScreen(props) {
 
   const onEditButton = () => {
     const params = props.route.params;
-    props.navigation.navigate('EditTracker', {id: params.id, title: params.title});
+    props.navigation.navigate('AddTracker', {
+      id: params.id,
+      title: params.title,
+    });
   };
 
   const selectDays = async (
@@ -243,6 +250,7 @@ export default function TrackerScreen(props) {
     } else {
       hundredPercentStyle = {color: '#9e9ea1'};
     }
+    console.log('whole track', state);
 
     return (
       <View style={TrackerScreenStyle.percentBlock}>
@@ -261,17 +269,31 @@ export default function TrackerScreen(props) {
   };
 
   const countDaysFunc = useCallback(
-    (countDays, countMarkedDays) => {
+    (countDays, countMarkedDays, month) => {
+      console.log('calculating percent', countDays, countMarkedDays);
       let donePercent = 0;
-      donePercent = Math.round((100 * countMarkedDays) / countDays);
+      try {
+        donePercent = Math.round((100 * countMarkedDays) / countDays);
+      } catch (e) {
+        donePercent = 0;
+      }
+      if (isNaN(donePercent)) {
+        donePercent = 0;
+      }
       let track = state.track;
       track.donePercent = donePercent;
+      if (!track.percentByMonth) {
+        track.percentByMonth = {};
+      }
+      track.percentByMonth[month] = donePercent;
       setState({...state, track: track});
       setPercentage();
     },
     [state],
   );
 
+  //   const [countedDays, setCountedDays] = useState({days: 0, markeddays: 0});
+  // console.log("countedDays", countedDays)
   const renderPage = () => {
     Date.prototype.yyyymmdd = function () {
       let mm = new Date().getMonth() + 1;
@@ -288,6 +310,13 @@ export default function TrackerScreen(props) {
     let countMarkedDays = 0;
     let backgroundGradient;
     let cornerRadius = {};
+
+    function recalculatePercent() {
+      // countDaysFunc(countDays ?? 1, countMarkedDays);
+    }
+    // setInterval(() => {
+    //   countDaysFunc(countDays ?? 1, countMarkedDays);
+    // }, 1000);
 
     if (state.track.donePercent > 60 && state.track.donePercent <= 100) {
       backgroundGradient = '#2ecc71';
@@ -306,240 +335,278 @@ export default function TrackerScreen(props) {
       return <LoaderScreen text="Loading..." />;
     } else {
       return (
-        <View style={TrackerScreenStyle.bodyTrack}>
-          <SafeAreaView
-            style={[
-              TrackerScreenStyle.headerContainer,
-              TrackerScreenStyle.headerContainerTrack,
-            ]}>
-            <TouchableOpacity
-              style={[TrackerScreenStyle.backButton, {marginLeft: 20}]}
-              onPress={() => props.navigation.goBack()}>
-              <Image
-                source={require('../../assets/back.png')}
-                style={TrackerScreenStyle.imageBack}
-              />
-            </TouchableOpacity>
-            <View style={TrackerScreenStyle.trackTitle}>
-              <Text style={TrackerScreenStyle.trackTitleText}>
-                {state.track.title}
-              </Text>
-            </View>
-          </SafeAreaView>
-          <ScrollView style={{flexDirection: 'column'}}>
-            <View style={TrackerScreenStyle.monthContainer}>
-              <Calendar
+        <>
+          <Appbar.Header
+            style={{backgroundColor: theme.values.colors.tabBackground}}>
+            <Appbar.BackAction
+              style={{position: 'absolute'}}
+              color={theme.values.colors.text}
+              onPress={() => props.navigation.goBack()}
+            />
+            <Appbar.Content
+              titleStyle={{alignSelf: 'center'}}
+              color={theme.values.colors.text}
+              title={state.track.title}
+            />
+          </Appbar.Header>
+          <View style={TrackerScreenStyle.bodyTrack}>
+            <ScrollView style={{flexDirection: 'column'}}>
+              <View
                 style={{
-                  backgroundColor: 'transparent',
-                  color: '#fff',
-                }}
-                theme={{
-                  backgroundColor: 'transparent',
-                  calendarBackground: 'transparent',
-                  selectedDayBackgroundColor: '#ffffff',
-                  selectedDayTextColor: '#171717',
-                  textSectionTitleColor: '#fff',
-                  monthTextColor: '#fff',
-                  textMonthFontSize: 20,
-                  textDayHeaderFontSize: 13,
-                }}
-                current={Date()}
-                // onDayPress={day => selectDays(day, false)}
-                //markedDates={{ [state.track.markedDates] : {disabled: false, startingDay: true, color: 'green', endingDay: true} }}
-                monthFormat={'MMMM yyyy'}
-                hideArrows={false}
-                hideExtraDays={true}
-                disableMonthChange={false}
-                firstDay={1}
-                hideDayNames={false}
-                markingType={'period'}
-                // markedDates={{
-                //   '2024-04-15': {marked: true, dotColor: '#50cebb'},
-                //   '2012-05-16': {marked: true, dotColor: '#50cebb'},
-                //   '2012-05-21': {startingDay: true, color: '#50cebb', textColor: 'white'},
-                //   '2012-05-22': {color: '#70d7c7', textColor: 'white'},
-                //   '2012-05-23': {color: '#70d7c7', textColor: 'white', marked: true, dotColor: 'white'},
-                //   '2012-05-24': {color: '#70d7c7', textColor: 'white'},
-                //   '2012-05-25': {endingDay: true, color: '#50cebb', textColor: 'white'}
-                // }}
-                dayComponent={({date, calendarState}) => {
-                  let disabled = isWeekend(date.timestamp);
-                  let marked = state.track.markedDates.includes(
-                    date.dateString,
-                  );
-                  let style;
-                  let alert;
-                  let blockStyle;
-                  let disableClick;
+                  ...TrackerScreenStyle.monthContainer,
+                  backgroundColor: theme.values.colors.background,
+                }}>
+                <Calendar
+                  style={{
+                    backgroundColor: theme.values.colors.background,
+                    color: theme.values.colors.text,
+                    marginTop: -10,
+                  }}
+                  theme={{
+                    backgroundColor: theme.values.colors.background,
+                    calendarBackground: theme.values.colors.background,
+                    selectedDayBackgroundColor: theme.values.colors.text,
+                    selectedDayTextColor: '#171717',
+                    textSectionTitleColor: theme.values.colors.text,
+                    monthTextColor: theme.values.colors.text,
+                    textMonthFontSize: 20,
+                    dayTextColor: theme.values.colors.text,
+                    textDayHeaderFontSize: 13,
+                  }}
+                  current={Date()}
+                  // onDayPress={day => selectDays(day, false)}
+                  //markedDates={{ [state.track.markedDates] : {disabled: false, startingDay: true, color: 'green', endingDay: true} }}
+                  monthFormat={'MMMM yyyy'}
+                  hideArrows={false}
+                  hideExtraDays={true}
+                  disableMonthChange={false}
+                  firstDay={1}
+                  hideDayNames={false}
+                  markingType={'period'}
+                  onMonthChange={date => {
+                    countDays = 0;
+                    countMarkedDays = 0;
+                    setState(prevState => ({
+                      ...prevState,
+                      donePercent:
+                        prevState.track?.percentByMonth?.[date.month] ?? 0,
+                      track: {
+                        ...prevState.track,
+                        donePercent:
+                          prevState.track?.percentByMonth?.[date.month] ?? 0,
+                      },
+                    }));
+                  }}
+                  // markedDates={{
+                  //   '2024-04-15': {marked: true, dotColor: '#50cebb'},
+                  //   '2012-05-16': {marked: true, dotColor: '#50cebb'},
+                  //   '2012-05-21': {startingDay: true, color: '#50cebb', textColor: 'white'},
+                  //   '2012-05-22': {color: '#70d7c7', textColor: 'white'},
+                  //   '2012-05-23': {color: '#70d7c7', textColor: 'white', marked: true, dotColor: 'white'},
+                  //   '2012-05-24': {color: '#70d7c7', textColor: 'white'},
+                  //   '2012-05-25': {endingDay: true, color: '#50cebb', textColor: 'white'}
+                  // }}
+                  onVisibleMonthsChange={() => {
+                    setTimeout(() => {
+                      recalculatePercent();
+                    }, 2000);
+                  }}
+                  dayComponent={({date, calendarState}) => {
+                    let disabled = isWeekend(date.timestamp);
+                    let marked = state.track.markedDates.includes(
+                      date.dateString,
+                    );
+                    let style;
+                    let alert;
+                    let blockStyle;
+                    let disableClick;
 
-                  if (marked === true) {
-                    blockStyle = [
-                      TrackerScreenStyle.selectedBlock,
-                      TrackerScreenStyle.dayBlock,
-                    ];
-                  } else {
-                    blockStyle = [
-                      TrackerScreenStyle.notSelectedBlock,
-                      TrackerScreenStyle.dayBlock,
-                    ];
-                  }
+                    if (marked === true) {
+                      blockStyle = [
+                        TrackerScreenStyle.selectedBlock,
+                        TrackerScreenStyle.dayBlock,
+                      ];
+                    } else {
+                      blockStyle = [
+                        TrackerScreenStyle.notSelectedBlock,
+                        TrackerScreenStyle.dayBlock,
+                      ];
+                    }
 
-                  if (calendarState === 'disabled') {
-                    style = [
-                      TrackerScreenStyle.disabledDay,
-                      {fontSize: 18, color: '#3e3e3e'},
-                    ];
-                  } else {
-                    if (disabled === false) {
-                      if (
-                        state.track.selectedPlan === 'Only weekdays' ||
-                        state.track.selectedPlan === 'Everyday'
-                      ) {
-                        style = [
-                          TrackerScreenStyle.notDisabledDay,
-                          {fontSize: 18},
-                        ];
-                        countDays += 1;
-                        if (marked === true) {
-                          style.push({color: '#171717'});
+                    if (calendarState === 'disabled') {
+                      style = [
+                        TrackerScreenStyle.disabledDay,
+                        {fontSize: 18, color: '#3e3e3e'},
+                      ];
+                    } else {
+                      if (disabled === false) {
+                        if (
+                          state.track.selectedPlan === 'Only weekdays' ||
+                          state.track.selectedPlan === 'Everyday'
+                        ) {
+                          style = [
+                            TrackerScreenStyle.notDisabledDay,
+
+                            {fontSize: 18, color: theme.values.colors.text},
+                          ];
+                          countDays += 1;
+                          if (marked === true) {
+                            style.push({color: theme.values.colors.highlight});
+                          }
+                          disableClick = false;
                         }
-                        disableClick = false;
+                        if (state.track.selectedPlan === 'Only weekends') {
+                          style = [
+                            TrackerScreenStyle.disabledDay,
+                            {fontSize: 18, color: '#bababa'},
+                          ];
+                          blockStyle = [
+                            TrackerScreenStyle.notSelectedBlock,
+                            TrackerScreenStyle.dayBlock,
+                          ];
+                          disableClick = true;
+                        }
                       }
-                      if (state.track.selectedPlan === 'Only weekends') {
-                        style = [
-                          TrackerScreenStyle.disabledDay,
-                          {fontSize: 18},
-                        ];
-                        blockStyle = [
-                          TrackerScreenStyle.notSelectedBlock,
-                          TrackerScreenStyle.dayBlock,
-                        ];
-                        disableClick = true;
+                      if (disabled === true) {
+                        if (
+                          state.track.selectedPlan === 'Only weekends' ||
+                          state.track.selectedPlan === 'Everyday'
+                        ) {
+                          style = [
+                            TrackerScreenStyle.notDisabledDay,
+
+                            {fontSize: 18, color: theme.values.colors.text},
+                          ];
+                          countDays += 1;
+                          if (marked === true) {
+                            style.push({color: theme.values.colors.highlight});
+                          }
+                          disableClick = false;
+                        }
+                        if (state.track.selectedPlan === 'Only weekdays') {
+                          style = [
+                            TrackerScreenStyle.disabledDay,
+                            {fontSize: 18, color: '#bababa'},
+                          ];
+                          blockStyle = [
+                            TrackerScreenStyle.notSelectedBlock,
+                            TrackerScreenStyle.dayBlock,
+                            {color: '#3e3e3e'},
+                          ];
+                          disableClick = true;
+                        }
                       }
                     }
-                    if (disabled === true) {
-                      if (
-                        state.track.selectedPlan === 'Only weekends' ||
-                        state.track.selectedPlan === 'Everyday'
-                      ) {
-                        style = [
-                          TrackerScreenStyle.notDisabledDay,
-                          {fontSize: 18},
-                        ];
-                        countDays += 1;
-                        if (marked === true) {
-                          style.push({color: '#171717'});
-                        }
-                        disableClick = false;
-                      }
-                      if (state.track.selectedPlan === 'Only weekdays') {
-                        style = [
-                          TrackerScreenStyle.disabledDay,
-                          {fontSize: 18, color: '#3e3e3e'},
-                        ];
-                        blockStyle = [
-                          TrackerScreenStyle.notSelectedBlock,
-                          TrackerScreenStyle.dayBlock,
-                        ];
-                        disableClick = true;
-                      }
+                    if (marked === true && disableClick === false) {
+                      countMarkedDays += 1;
                     }
-                  }
-                  if (marked === true && disableClick === false) {
-                    countMarkedDays += 1;
-                  }
-                  // console.log('countMarkedDays:', countMarkedDays);
+                    // console.log('countMarkedDays:', countMarkedDays);
 
-                  if (
-                    compareDate > date.dateString ||
-                    compareDate === date.dateString
-                  ) {
-                    disableClick = false;
-                    alert = false;
-                  } else {
-                    disableClick = true;
-                    alert = true;
-                  }
-                  // countDaysFunc(countDays, countMarkedDays)
+                    if (
+                      compareDate > date.dateString ||
+                      compareDate === date.dateString
+                    ) {
+                      disableClick = false;
+                      alert = false;
+                    } else {
+                      disableClick = true;
+                      alert = true;
+                    }
+                    // countDaysFunc(countDays, countMarkedDays)
 
-                  return (
-                    <TouchableOpacity
-                      style={[blockStyle]}
-                      onPress={() => {
-                        let alreadyMarked = state.track.markedDates.includes(
-                          date.dateString,
-                        );
-                        // if (alreadyMarked) {
-                        //   countMarkedDays -= 1;
-                        // }
-                        countDaysFunc(countDays, countMarkedDays);
-                        selectDays(
-                          date,
-                          disableClick,
-                          alert,
-                          countMarkedDays,
-                          countDays,
-                        );
-                      }}>
-                      <Text style={style}>{date.day}</Text>
-                    </TouchableOpacity>
-                  );
-                }}
-              />
-            </View>
-            <View style={TrackerScreenStyle.actionButtonsBlock}>
-              <TouchableOpacity
-                style={TrackerScreenStyle.actionButton}
-                onPress={() => onEditButton()}>
-                <Text style={TrackerScreenStyle.actionButtonText}>Edit</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={TrackerScreenStyle.actionButton}
-                onPress={() => onRemoveButton(state.trackId)}>
-                <Text style={TrackerScreenStyle.actionButtonText}>Remove</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={TrackerScreenStyle.progressBlock}>
-              <Text style={TrackerScreenStyle.progressText}>Progress</Text>
-              <View style={{flexDirection: 'row'}}>
-                <View
-                  style={[
-                    TrackerScreenStyle.gradientBlock,
-                    cornerRadius,
-                    {
-                      width: state.track.donePercent + '%',
-                      backgroundColor: backgroundGradient,
-                      borderBottomLeftRadius: 5,
-                      borderTopLeftRadius: 5,
-                    },
-                  ]}
-                />
-                <View
-                  style={[
-                    TrackerScreenStyle.gradientBlock,
-                    cornerRadius,
-                    {
-                      width: 100 - state.track.donePercent + '%',
-                      backgroundColor: '#eeeeef',
-                      borderBottomRightRadius: 5,
-                      borderTopRightRadius: 5,
-                    },
-                  ]}
+                    return (
+                      <TouchableOpacity
+                        style={[blockStyle]}
+                        onPress={() => {
+                          let alreadyMarked = state.track.markedDates.includes(
+                            date.dateString,
+                          );
+                          if (alreadyMarked) {
+                            countMarkedDays -= 1;
+                          }
+                          if (!alreadyMarked) {
+                            countMarkedDays += 1;
+                          }
+                          console.log(
+                            'counting days',
+                            countDays,
+                            countMarkedDays,
+                            alreadyMarked,
+                            date.month,
+                          );
+                          countDaysFunc(countDays, countMarkedDays, date.month);
+                          selectDays(
+                            date,
+                            disableClick,
+                            alert,
+                            countMarkedDays,
+                            countDays,
+                          );
+                        }}>
+                        <Text style={style}>{date.day}</Text>
+                      </TouchableOpacity>
+                    );
+                  }}
                 />
               </View>
-              {percentTextOutput()}
-            </View>
-          </ScrollView>
-          <SafeAreaView style={{marginBottom: ifIphoneX(10, 25)}}>
-            <View style={{width: '100%', paddingHorizontal: 20}}>
-              <TouchableOpacity
-                style={TrackerScreenStyle.addTrackButton}
-                onPress={() => props.navigation.navigate('AddTracker')}>
-                <Text style={TrackerScreenStyle.actionButtonText}>Add new</Text>
-              </TouchableOpacity>
-            </View>
-          </SafeAreaView>
-        </View>
+              <View style={TrackerScreenStyle.actionButtonsBlock}>
+                <TouchableOpacity
+                  style={TrackerScreenStyle.actionButton}
+                  onPress={() => onEditButton()}>
+                  <Text style={TrackerScreenStyle.actionButtonText}>Edit</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={TrackerScreenStyle.actionButton}
+                  onPress={() => onRemoveButton(state.trackId)}>
+                  <Text style={TrackerScreenStyle.actionButtonText}>
+                    Remove
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={TrackerScreenStyle.progressBlock}>
+                <Text style={TrackerScreenStyle.progressText}>Progress</Text>
+                <View style={{flexDirection: 'row'}}>
+                  <View
+                    style={[
+                      TrackerScreenStyle.gradientBlock,
+                      cornerRadius,
+                      {
+                        width: state.track.donePercent + '%',
+                        backgroundColor: backgroundGradient,
+                        borderBottomLeftRadius: 5,
+                        borderTopLeftRadius: 5,
+                      },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      TrackerScreenStyle.gradientBlock,
+                      cornerRadius,
+                      {
+                        width: 100 - state.track.donePercent + '%',
+                        backgroundColor: '#eeeeef',
+                        borderBottomRightRadius: 5,
+                        borderTopRightRadius: 5,
+                      },
+                    ]}
+                  />
+                </View>
+                {percentTextOutput()}
+              </View>
+            </ScrollView>
+            <SafeAreaView style={{marginBottom: ifIphoneX(10, 25)}}>
+              <View style={{width: '100%', paddingHorizontal: 20}}>
+                <TouchableOpacity
+                  style={TrackerScreenStyle.addTrackButton}
+                  onPress={() => props.navigation.navigate('AddTracker')}>
+                  <Text style={TrackerScreenStyle.actionButtonText}>
+                    Add new
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </SafeAreaView>
+          </View>
+        </>
       );
     }
   };

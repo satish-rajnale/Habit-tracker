@@ -3,7 +3,7 @@ import {StyleSheet} from 'react-native';
 
 const AddTrackerStyle = StyleSheet.create({
   block: {
-    marginTop: 50,
+    marginTop: 20,
   },
   inputTrackTitle: {
     height: 75,

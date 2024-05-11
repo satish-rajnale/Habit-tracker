@@ -8,10 +8,6 @@ const InterstitialAdContainer = () => {
     function loadAd() {
       interstitialAd = InterstitialAd.createForAdRequest(
         'ca-app-pub-6778958964832979/4701368500',
-        {
-          requestAgent: 'CoolAds',
-          // requestNonPersonalizedAdsOnly: true, // Optional: Adjust according to your requirements
-        },
       );
       interstitialAd.load();
       let adTimer = null;
@@ -25,13 +21,15 @@ const InterstitialAdContainer = () => {
         interstitialAd.show();
         // }, 2000);
       });
-      interstitialAd.removeAllListeners();
     }
 
-    const myinteval = setInterval(() => {
-      interstitialAd = null;
+    setTimeout(() => {
       loadAd();
-    }, 1000);
+      const myinteval = setInterval(() => {
+        interstitialAd = null;
+        loadAd();
+      }, 120000);
+    }, 30000);
 
     // const timer = setInterval(() => {
     //   // Check if ad is loaded before showing
@@ -43,8 +41,9 @@ const InterstitialAdContainer = () => {
     // Clean up on unmount
 
     return () => {
-      clearInterval(myinteval);
-      interstitialAd.removeAllListeners();
+      if (interstitialAd) {
+        interstitialAd?.removeAllListeners();
+      }
     };
   }, []);
   return (

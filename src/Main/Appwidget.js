@@ -1,13 +1,6 @@
 // MyComponent.js
 
 import React from 'react';
-import {View, Button} from 'react-native';
-// CustomWidgetModule.js
-
-import {NativeModules} from 'react-native';
-
-// const { CustomWidgetModule } = NativeModules;
-
 import {FlexWidget, TextWidget} from 'react-native-android-widget';
 
 function MyWidget() {

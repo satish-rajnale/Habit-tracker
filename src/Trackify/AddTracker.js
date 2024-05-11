@@ -1,39 +1,42 @@
-import React from 'react';
+import React, {useContext, useEffect} from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
-  Image,
-  ImageBackground,
   TouchableOpacity,
   Alert,
   TextInput,
+  FlatList,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // import AppComponent from '../AppComponent';
 import LoaderScreen from '../Components/LoaderScreen';
-// import AppHeader from '../Components/AppHeader';
 import {useFocusEffect} from '@react-navigation/native';
 
 // import {ScrollView} from '@react-navigation/native';
 // import objToQueryString from '../functions/objToQueryString';
-import MainScreenStyle from '../Main/Style/MainScreenStyle';
 import TrackerScreenStyle from './Style/TrackerScreenStyle';
 import AddTrackerStyle from './Style/AddTrackerStyle';
-import {Icon} from 'react-native-paper';
+import Icon from 'react-native-vector-icons/FontAwesome6';
 
+import {Appbar, Modal, Portal} from 'react-native-paper';
+import {ThemeContext} from '../../theme';
+import CustomColorPicker from './CustomColorPicker';
 
 export default function AddTracker(props) {
+  const {theme} = useContext(ThemeContext);
   const [state, setState] = React.useState({
     allTracks: [],
+    trackId: null,
     track: {
       id: 0,
       title: '',
       selectedPlan: '',
       donePercent: 0,
       markedDates: [],
+      icon_name: null,
+      icon_color: null,
     },
     idCount: 0,
     selectedPlanOption: '',
@@ -42,7 +45,10 @@ export default function AddTracker(props) {
 
   useFocusEffect(
     React.useCallback(() => {
-      idCount();
+      const params = props.route.params;
+      if (!params?.id) {
+        idCount();
+      }
       state.focusListener = null;
       //   return () => props.navigation.goBack();
     }, [props]),
@@ -50,8 +56,8 @@ export default function AddTracker(props) {
 
   const idCount = async () => {
     try {
-      const idCount = await AsyncStorage.getItem('idCount');
-      let idCountParse = Number(idCount);
+      // const idCount = await AsyncStorage.getItem('idCount');
+      let idCountParse = Number(Math.random() * 1000);
       console.log('idCountParse', idCountParse);
       const allTracks = await AsyncStorage.getItem('allTracks');
       let allTracksParse = JSON.parse(allTracks);
@@ -68,6 +74,50 @@ export default function AddTracker(props) {
           loading: false,
         });
       }
+    } catch (err) {
+      alert(err);
+    }
+  };
+
+  useEffect(() => {
+    setState({...state, loading: true});
+    getTrackData();
+  }, []);
+
+  const getTrackData = async () => {
+    try {
+      const params = props.route.params;
+      const track = await AsyncStorage.getItem('allTracks');
+      let trackParse = JSON.parse(track);
+      if (params?.id) {
+        const selectedTrack = trackParse.find(i => i.id == params.id);
+        if (selectedTrack) {
+          console.log('setting state', selectedTrack);
+          setState({
+            ...state,
+            track: selectedTrack,
+            trackId: params.id,
+            loading: false,
+          });
+        }
+      }
+    } catch (err) {
+      alert(err);
+    }
+  };
+
+  const saveTrack = async () => {
+    try {
+      const allTracks = await AsyncStorage.getItem('allTracks');
+      let tracks = JSON.parse(allTracks);
+      const updatedTracks = tracks.map(i => {
+        if (i.id == state.trackId) {
+          i = state.track;
+        }
+        return i;
+      });
+      await AsyncStorage.setItem('allTracks', JSON.stringify(updatedTracks));
+      props.navigation.goBack();
     } catch (err) {
       alert(err);
     }
@@ -144,7 +194,10 @@ export default function AddTracker(props) {
       returnPlanOptions.push(
         <TouchableOpacity
           key={item.name}
-          style={styleButton}
+          style={[
+            styleButton,
+            {backgroundColor: theme.values.colors.sectionsBackground},
+          ]}
           onPress={() => {
             let track = state.track;
             track.selectedPlan = item.name;
@@ -153,12 +206,27 @@ export default function AddTracker(props) {
               track: track,
             });
           }}>
-          <View style={styleCheck}>
+          <View
+            style={[
+              styleCheck,
+              {
+                backgroundColor:
+                  state.track.selectedPlan === item.name
+                    ? theme.values.colors.sectionsBackground
+                    : theme.values.colors.background,
+              },
+            ]}>
             {state.track.selectedPlan === item.name && (
-              <Icon source={'check'} size={30} color="#32a852" />
+              <Icon name={'check'} size={25} color="#32a852" />
             )}
           </View>
-          <Text style={AddTrackerStyle.planText}>{item.name}</Text>
+          <Text
+            style={{
+              ...AddTrackerStyle.planText,
+              color: theme.values.colors.text,
+            }}>
+            {item.name}
+          </Text>
         </TouchableOpacity>,
       );
     });
@@ -166,13 +234,48 @@ export default function AddTracker(props) {
     return returnPlanOptions;
   };
 
-  renderPage = () => {
-    if (state.loading === true) {
-      return <LoaderScreen text="Loading..." />;
-    } else {
-      return (
-        <View style={MainScreenStyle.body}>
-          <SafeAreaView style={TrackerScreenStyle.headerContainer}>
+  console.log('updateds tstate', state.trackId, state.track);
+  const [open, setOpen] = React.useState(false);
+  const containerStyle = {
+    backgroundColor: theme.values.colors.background,
+    margin: 20,
+    padding: 20,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  };
+  const showModal = () => setOpen(true);
+  const hideModal = () => setOpen(false);
+
+  if (state.loading === true) {
+    return <LoaderScreen text="Loading..." />;
+  } else {
+    return (
+      <>
+        <Appbar.Header
+          style={{backgroundColor: theme.values.colors.tabBackground}}>
+          <Appbar.BackAction
+            style={{position: 'absolute'}}
+            color={theme.values.colors.text}
+            onPress={() => props.navigation.goBack()}
+          />
+          <Appbar.Content
+            titleStyle={{alignSelf: 'center'}}
+            color={theme.values.colors.text}
+            title={'Your habit'}
+          />
+        </Appbar.Header>
+        <View
+          style={{
+            backgroundColor: theme.values.colors.background,
+            flex: 1,
+            paddingHorizontal: 10,
+          }}>
+          {/* <SafeAreaView
+            style={{
+              backgroundColor: theme.values.colors.tabBackground,
+              height: 50,
+            }}>
             <TouchableOpacity
               style={TrackerScreenStyle.backButton}
               onPress={() => props.navigation.goBack()}>
@@ -184,14 +287,33 @@ export default function AddTracker(props) {
             <View style={TrackerScreenStyle.trackTitle}>
               <Text style={TrackerScreenStyle.trackTitleText}>Your habit</Text>
             </View>
-          </SafeAreaView>
+          </SafeAreaView> */}
           <ScrollView style={AddTrackerStyle.block}>
             {/* keyboardShouldPersistTaps='always' */}
             <View style={{marginBottom: 30}}>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: theme.values.colors.sectionsBackground,
+                  marginBottom: 20,
+                  alignSelf: 'center',
+                  padding: 10,
+                  borderRadius: 10,
+                }}
+                onPress={() => setOpen(true)}>
+                <Icon
+                  name={state.track.icon_name ?? 'icons'}
+                  color={state.track.icon_color ?? theme.values.colors.text}
+                  size={40}
+                />
+              </TouchableOpacity>
               <TextInput
-                style={AddTrackerStyle.inputTrackTitle}
+                style={{
+                  ...AddTrackerStyle.inputTrackTitle,
+                  backgroundColor: theme.values.colors.sectionsBackground,
+                  color: theme.values.colors.text,
+                }}
                 placeholder={'Track Name'}
-                placeholderTextColor={'rgba(255,255,255,0.6)'}
+                placeholderTextColor={'#9c9b9a'}
                 value={state.track.title}
                 onChangeText={text => {
                   let track = state.track;
@@ -201,22 +323,145 @@ export default function AddTracker(props) {
               />
             </View>
             <View>
-              <Text style={AddTrackerStyle.textPlan}>Select your plan</Text>
+              <Text
+                style={{
+                  ...AddTrackerStyle.textPlan,
+                  color: theme.values.colors.text,
+                }}>
+                Select your plan
+              </Text>
               {planOptions()}
             </View>
-          </ScrollView>
-          <SafeAreaView style={AddTrackerStyle.bottomButton}>
             <TouchableOpacity
               style={TrackerScreenStyle.addTrackButton}
-              onPress={() => addTrack()}>
+              onPress={() => {
+                if (state.trackId) {
+                  saveTrack();
+                } else {
+                  addTrack();
+                }
+              }}>
               <Text style={TrackerScreenStyle.actionButtonText}>
-                Make your best
+                {state.trackId ? 'Save track' : 'Make your best'}
               </Text>
             </TouchableOpacity>
-          </SafeAreaView>
+          </ScrollView>
+
+          <Portal>
+            <Modal
+              visible={open}
+              onDismiss={hideModal}
+              contentContainerStyle={containerStyle}>
+              <ScrollView contentContainerStyle={{alignItems: 'center'}}>
+                <FlatList
+                  data={[
+                    'check',
+                    'glass-water',
+                    'dumbbell',
+                    'envelope',
+                    'utensils',
+                    'anchor',
+                    'apple-whole',
+                    'arrow-trend-up',
+                    'arrows-to-dot',
+                    'atom',
+                    'award',
+                    'bahai',
+                    'basketball',
+                    'bed',
+                    'bolt',
+                    'bone',
+                    'book-bookmark',
+                    'bowl-food',
+                    'brain',
+                    'broom',
+                    'bullseye',
+                    'burger',
+                    'calendar-check',
+                    'camera',
+                    'cart-shopping',
+                    'crown',
+                    'dharmachakra',
+                    'fire',
+                    'folder-closed',
+                    'gem',
+                    'guitar',
+                    'headphones',
+                    'heart',
+                    'indian-rupee-sign',
+                    'mug-hot',
+                    'om',
+                    'palette',
+                    'person-swimming',
+                    'person-running',
+                    'dog',
+                    'prescription-bottle-medical',
+                    'yin-yang',
+                    'window-maximize',
+                    'volleyball',
+                    'video',
+                  ]}
+                  numColumns={5}
+                  renderItem={({item, index}) => {
+                    return (
+                      <TouchableOpacity
+                        style={{
+                          backgroundColor:
+                            state.track.icon_name == item
+                              ? theme.values.colors.highlight
+                              : theme.values.colors.tabBackground,
+                          padding: 5,
+                          margin: 5,
+                          width: 45,
+                          height: 45,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: 5,
+                        }}
+                        key={item + index}
+                        onPress={() =>
+                          setState({
+                            ...state,
+                            track: {...state.track, icon_name: item},
+                          })
+                        }>
+                        <Icon
+                          name={item}
+                          color={theme.values.colors.text}
+                          size={30}
+                        />
+                      </TouchableOpacity>
+                    );
+                  }}
+                />
+                <CustomColorPicker
+                  onColorChange={val => {
+                    console.log('color', val);
+                    setState({
+                      ...state,
+                      track: {...state.track, icon_color: val},
+                    });
+                  }}
+                />
+                <TouchableOpacity
+                  onPress={() => setOpen(false)}
+                  style={{
+                    backgroundColor: theme.values.colors.tabBackground,
+                    padding: 5,
+                    margin: 5,
+                    width: 100,
+                    height: 45,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 5,
+                  }}>
+                  <Text style={{color: theme.values.colors.text}}>Done</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </Modal>
+          </Portal>
         </View>
-      );
-    }
-  };
-  return renderPage();
+      </>
+    );
+  }
 }

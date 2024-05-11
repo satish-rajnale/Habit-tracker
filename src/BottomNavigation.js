@@ -10,8 +10,7 @@ import FeatherIcon from 'react-native-vector-icons/Feather';
 import MainScreenStyle from './Main/Style/MainScreenStyle';
 import Settings from './settings';
 import TodoList from './Todo/TodoList';
-import Basic from './Todo/DraggableTOdo';
-import {useTheme} from 'react-native-paper';
+import {ThemeContext} from '../theme';
 
 const Tab = createBottomTabNavigator();
 
@@ -30,7 +29,7 @@ const NotificationsRoute = () => (
 );
 
 const BottomStack = props => {
-  const theme = useTheme();
+  const {theme, setTheme} = React.useContext(ThemeContext);
 
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
@@ -57,6 +56,18 @@ const BottomStack = props => {
     notifications: NotificationsRoute,
   });
 
+  // React.useEffect(() => {
+  //   async function loadTheme() {
+  //     let themeApplied = (await AsyncStorage.getItem('theme')) ?? 'dark';
+  //     if (themeApplied) {
+  //       setIsDarkMode(themeApplied == 'dark');
+  //       console.log('Setting them e applied: ', themeApplied);
+  //       setTheme(themeApplied);
+  //     }
+  //   }
+  //   loadTheme();
+  // }, []);
+  console.log('theme', theme);
   // <BottomNavigation
   //   navigationState={{ index, routes }}
   //   onIndexChange={setIndex}
@@ -67,18 +78,19 @@ const BottomStack = props => {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        headerStyle:{backgroundColor: theme.colors.tabBackground}
+        headerStyle: {backgroundColor: theme.values.colors.tabBackground},
       }}
-
       tabBar={({navigation, state, descriptors, insets}) => (
         <BottomNavigation.Bar
           navigationState={state}
           safeAreaInsets={insets}
-          activeColor={theme.colors.text}
-          inactiveColor={"#9a9b9c"}
-          activeIndicatorStyle={{backgroundColor: "green"}}
+          activeColor={theme.values.colors.text}
+          inactiveColor={'#9a9b9c'}
+          activeIndicatorStyle={{
+            backgroundColor: theme.values.colors.highlight,
+          }}
           style={{
-            backgroundColor: "#2e2d2d",
+            backgroundColor: theme.values.colors.tabBackground,
           }}
           onTabPress={({route, preventDefault}) => {
             const event = navigation.emit({
@@ -116,15 +128,14 @@ const BottomStack = props => {
             return label;
           }}
         />
-      )}
-      >
+      )}>
       <Tab.Screen
         name="MainScreen"
         component={MainScreen}
         options={{
-          tabBarActiveTintColor: "red",
+          tabBarActiveTintColor: 'red',
           tabBarLabel: 'Habits',
-       
+
           tabBarIcon: ({color, size}) => {
             return <Icon name="heart-outline" size={size} color={color} />;
           },
@@ -133,7 +144,6 @@ const BottomStack = props => {
       <Tab.Screen
         name="Counters"
         component={Counters}
-
         options={{
           tabBarLabel: 'Counters',
           tabBarIcon: ({color, size}) => {

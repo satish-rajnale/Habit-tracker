@@ -1,28 +1,23 @@
-import React, {useEffect} from 'react';
+import React, {useContext, useEffect} from 'react';
 import {
   View,
   Text,
   SafeAreaView,
   ScrollView,
   Image,
-  ImageBackground,
   TouchableOpacity,
-  Alert,
   TextInput,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import AppComponent from '../AppComponent';
 import LoaderScreen from '../Components/LoaderScreen';
-import AppHeader from '../Components/AppHeader';
-import objToQueryString from '../functions/objToQueryString';
 import MainScreenStyle from '../Main/Style/MainScreenStyle';
 import TrackerScreenStyle from './Style/TrackerScreenStyle';
 import AddTrackerStyle from './Style/AddTrackerStyle';
-import {ifIphoneX} from 'react-native-iphone-x-helper';
-import {Icon} from 'react-native-paper';
+import {Appbar, Icon} from 'react-native-paper';
+import {ThemeContext} from '../../theme';
 
 export default function EditTracker(props) {
+  const {theme} = useContext(ThemeContext);
   const [state, setState] = React.useState({
     track: {
       id: 0,
@@ -108,6 +103,7 @@ export default function EditTracker(props) {
       returnPlanOptions.push(
         <TouchableOpacity
           style={styleButton}
+          key={returnPlanOptions.length + 1}
           onPress={() => {
             let track = state.track;
             track.selectedPlan = item.name;
@@ -134,50 +130,67 @@ export default function EditTracker(props) {
       return <LoaderScreen text="Loading..." />;
     } else {
       return (
-        <View style={MainScreenStyle.body}>
-          <SafeAreaView style={TrackerScreenStyle.headerContainer}>
-            <TouchableOpacity
-              style={TrackerScreenStyle.backButton}
-              onPress={() => props.navigation.goBack()}>
-              <Image
-                source={require('../../assets/back.png')}
-                style={TrackerScreenStyle.imageBack}
-              />
-            </TouchableOpacity>
-            <View style={TrackerScreenStyle.trackTitle}>
-              <Text style={TrackerScreenStyle.trackTitleText}>Your habit</Text>
-            </View>
-          </SafeAreaView>
-          <ScrollView
-            style={AddTrackerStyle.block}
-            keyboardShouldPersistTaps="always">
-            <View style={{marginBottom: 30}}>
-              <TextInput
-                style={AddTrackerStyle.inputTrackTitle}
-                placeholder={'Track Name'}
-                value={state.track.title}
-                onChangeText={text => {
-                  let track = state.track;
-                  track.title = text;
-                  setState({...state, track: track});
-                }}
-              />
-            </View>
-            <View>
-              <Text style={AddTrackerStyle.textPlan}>Select your plan</Text>
-              {planOptions()}
-            </View>
-          </ScrollView>
-          <SafeAreaView style={AddTrackerStyle.bottomButton}>
-            <TouchableOpacity
-              style={TrackerScreenStyle.addTrackButton}
-              onPress={() => saveTrack()}>
-              <Text style={TrackerScreenStyle.actionButtonText}>
-                Edit track
-              </Text>
-            </TouchableOpacity>
-          </SafeAreaView>
-        </View>
+        <>
+          <Appbar.Header
+            style={{backgroundColor: theme.values.colors.tabBackground}}>
+            <Appbar.BackAction
+              style={{position: 'absolute'}}
+              color={theme.values.colors.text}
+              onPress={() => props.navigation.goBack()}
+            />
+            <Appbar.Content
+              titleStyle={{alignSelf: 'center'}}
+              color={theme.values.colors.text}
+              title={'Your habit'}
+            />
+          </Appbar.Header>
+          <View style={MainScreenStyle.body}>
+            <SafeAreaView style={TrackerScreenStyle.headerContainer}>
+              <TouchableOpacity
+                style={TrackerScreenStyle.backButton}
+                onPress={() => props.navigation.goBack()}>
+                <Image
+                  source={require('../../assets/back.png')}
+                  style={TrackerScreenStyle.imageBack}
+                />
+              </TouchableOpacity>
+              <View style={TrackerScreenStyle.trackTitle}>
+                <Text style={TrackerScreenStyle.trackTitleText}>
+                  Your habit
+                </Text>
+              </View>
+            </SafeAreaView>
+            <ScrollView
+              style={AddTrackerStyle.block}
+              keyboardShouldPersistTaps="always">
+              <View style={{marginBottom: 30}}>
+                <TextInput
+                  style={AddTrackerStyle.inputTrackTitle}
+                  placeholder={'Track Name'}
+                  value={state.track.title}
+                  onChangeText={text => {
+                    let track = state.track;
+                    track.title = text;
+                    setState({...state, track: track});
+                  }}
+                />
+              </View>
+              <View>
+                <Text style={AddTrackerStyle.textPlan}>Select your plan</Text>
+                {planOptions()}
+              </View>
+            </ScrollView>
+            <SafeAreaView style={AddTrackerStyle.bottomButton}>
+              <TouchableOpacity
+                style={TrackerScreenStyle.addTrackButton}
+                onPress={() => saveTrack()}>
+                <Text style={TrackerScreenStyle.actionButtonText}>
+                  Edit track
+                </Text>
+              </TouchableOpacity>
+            </SafeAreaView>
+          </View>
+        </>
       );
     }
   };

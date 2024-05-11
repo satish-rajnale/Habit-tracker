@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useContext, useEffect} from 'react';
 import {
   View,
   SafeAreaView,
@@ -13,15 +13,17 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dimensions} from 'react-native';
-import {BottomNavigation, Text} from 'react-native-paper';
-import {Button, Menu, Divider, PaperProvider, Icon} from 'react-native-paper';
+import {Text, Menu} from 'react-native-paper';
 import Sound from 'react-native-sound';
 import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
 import {Asset} from 'expo-asset';
+import {ThemeContext} from '../../theme';
 
 const deviceWidth = Dimensions.get('window').width;
 export default function CounterHistory(props) {
+  const {theme} = useContext(ThemeContext);
+
   const [state, setState] = React.useState({
     allTracks: [],
     track: {
@@ -142,7 +144,7 @@ export default function CounterHistory(props) {
     let trackParse = JSON.parse(counters);
     trackParse[counterId]['data'] = {};
     await AsyncStorage.setItem('counters', JSON.stringify(trackParse));
-    calculateTotal();
+    // calculateTotal();
     setCounterData(null);
     setVisible(false);
   };
@@ -154,21 +156,39 @@ export default function CounterHistory(props) {
   const closeMenu = () => setVisible(false);
   return (
     <>
-      <Appbar.Header>
-        <Appbar.BackAction onPress={() => props.navigation.goBack()} />
-        <Appbar.Content title={CounterTitle} />
+      <Appbar.Header
+        style={{backgroundColor: theme.values.colors.tabBackground}}>
+        <Appbar.BackAction
+          color={theme.values.colors.text}
+          onPress={() => props.navigation.goBack()}
+        />
+        <Appbar.Content color={theme.values.colors.text} title={CounterTitle} />
 
         <Menu
+          contentStyle={{
+            backgroundColor: theme.values.colors.tabBackground,
+            color: theme.values.colors.text,
+          }}
           visible={visible}
           onDismiss={closeMenu}
-          anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}>
-          <Menu.Item onPress={clearHistory} title="Clear history" />
+          anchor={
+            <Appbar.Action
+              color={theme.values.colors.text}
+              icon="dots-vertical"
+              onPress={openMenu}
+            />
+          }>
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={clearHistory}
+            title="Clear history"
+          />
         </Menu>
       </Appbar.Header>
       <View
         style={{
           padding: 10,
-          backgroundColor: '#171717',
+          backgroundColor: theme.values.colors.background,
           height: '100%',
           alignItems: 'center',
         }}>
@@ -177,12 +197,11 @@ export default function CounterHistory(props) {
             <TouchableOpacity
               key={dateStr}
               style={{
-                backgroundColor: '#595857',
+                backgroundColor: theme.values.colors.tabBackground,
                 padding: 20,
                 width: deviceWidth - 50,
                 borderRadius: 10,
-                marginVertical: 5
-
+                marginVertical: 5,
               }}>
               <View
                 style={{
@@ -190,8 +209,12 @@ export default function CounterHistory(props) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}>
-                  <Text style={{fontSize: 20}}>Day : {dateStr}</Text>
-                  <Text style={{fontSize: 40}}>{counterData['data'][dateStr] ?? 0}</Text>
+                <Text style={{fontSize: 20, color: theme.values.colors.text}}>
+                  Day : {dateStr}
+                </Text>
+                <Text style={{fontSize: 40, color: theme.values.colors.text}}>
+                  {counterData['data'][dateStr] ?? 0}
+                </Text>
               </View>
             </TouchableOpacity>
           ))

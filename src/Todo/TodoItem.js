@@ -1,17 +1,18 @@
-import {useRef, useState} from 'react';
+import {useContext, useRef, useState} from 'react';
 import {Checkbox, Icon, Divider} from 'react-native-paper';
 import {SwipeRow} from 'react-native-swipe-list-view';
 import {
-  Alert,
-  TouchableOpacity,
+
   StyleSheet,
   Text,
   View,
   Animated,
   Dimensions,
 } from 'react-native';
+import {ThemeContext} from '../../theme';
 
 const TodoItem = ({todo, remove, toggle}) => {
+  const {theme} = useContext(ThemeContext);
   const [checked, setChecked] = useState(false);
 
   const removeTodo = () => {
@@ -28,7 +29,7 @@ const TodoItem = ({todo, remove, toggle}) => {
   const onSwipeValueChange = swipeData => {
     const {key, value} = swipeData;
     if (
-      value < -(Dimensions.get('window').width / 1.4) &&
+      value < -(Dimensions.get('window').width / 1.9) &&
       !animationIsRunning.current
     ) {
       console.log('deleting the item');
@@ -54,7 +55,7 @@ const TodoItem = ({todo, remove, toggle}) => {
         setBgColor('black');
       }}
       disableRightSwipe={true}
-      rightOpenValue={-15}
+      rightOpenValue={0}
       onSwipeValueChange={onSwipeValueChange}>
       {/* <View style={styles.deleteView}> */}
       {/* <Animated.View
@@ -109,13 +110,19 @@ const TodoItem = ({todo, remove, toggle}) => {
             paddingLeft: 0,
             alignSelf: 'center',
             borderRadius: 5,
-            backgroundColor: todo.completed ? '#434545' : '#797a7a',
+            backgroundColor: todo.completed
+              ? theme.name == 'dark'
+                ? theme.values.colors.tabBackground
+                : '#d4d3cf'
+              : theme.name == 'dark'
+              ? '#797a7a'
+              : theme.values.colors.tabBackground,
             marginVertical: 5,
           }}
           position="leading"
           labelStyle={{
             textAlign: 'left',
-            color: todo.completed ? '#797a7a' : '#fff',
+            color: todo.completed ? '#797a7a' : theme.values.colors.text,
             paddingLeft: 2,
             fontSize: 18,
           }}

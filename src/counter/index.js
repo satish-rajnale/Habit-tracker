@@ -1,29 +1,23 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {
   View,
-  SafeAreaView,
   ScrollView,
-  Image,
-  ImageBackground,
   TouchableOpacity,
-  Alert,
   TextInput,
   StyleSheet,
-  Vibration,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dimensions} from 'react-native';
-import {BottomNavigation, Portal, Text} from 'react-native-paper';
+import {Portal, Text} from 'react-native-paper';
 import {Button, Modal, Menu, Icon} from 'react-native-paper';
-import {v4 as uuidv4} from 'uuid';
 import {useFocusEffect} from '@react-navigation/native';
 import {Appbar} from 'react-native-paper';
 import BannerAdContainer from '../Ads/BannerAd';
-import MainScreenStyle from '../Main/Style/MainScreenStyle';
-import {useTheme} from 'react-native-paper';
+import {ThemeContext} from '../../theme';
 const deviceWidth = Dimensions.get('window').width;
+const deviceHeight = Dimensions.get('window').height;
 export default function Counters(props) {
-  const theme = useTheme();
+  const {theme} = useContext(ThemeContext);
 
   const [state, setState] = React.useState({
     allTracks: [],
@@ -62,6 +56,14 @@ export default function Counters(props) {
         if (counters) {
           counters = JSON.parse(counters);
           setAllCounters(counters);
+        } else {
+          counters = {
+            4386.280413750609: {data: {'2024-05-10': 0}, title: 'Burpees'},
+            6806.059531549886: {data: {}, title: 'Boxing combos'},
+            8547.698599972367: {data: {}, title: '50m Sprints'},
+          };
+          setAllCounters(counters);
+          await AsyncStorage.setItem("counters", JSON.stringify(counters));
         }
       }
       loadCounter();
@@ -123,7 +125,7 @@ export default function Counters(props) {
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState('');
   const containerStyle = {
-    backgroundColor: '#595857',
+    backgroundColor: theme.values.colors.background,
     margin: 20,
     padding: 20,
     borderRadius: 5,
@@ -149,14 +151,17 @@ export default function Counters(props) {
     setAllCounters(counters);
     await AsyncStorage.setItem('counters', JSON.stringify(counters));
     setOpen(false);
+    setTitle('');
   };
+  console.log(allCounters);
   return (
     <>
-      <Appbar.Header style={{backgroundColor: theme.colors.tabBackground}}>
-        <Appbar.Content color={theme.colors.text} title="Counters" />
+      <Appbar.Header
+        style={{backgroundColor: theme.values.colors.tabBackground}}>
+        <Appbar.Content color={theme.values.colors.text} title="Counters" />
         <Appbar.Action
           icon="plus"
-          color={theme.colors.text}
+          color={theme.values.colors.text}
           onPress={showModal}
         />
         {/* <Menu
@@ -172,7 +177,7 @@ export default function Counters(props) {
           />
         </Menu> */}
       </Appbar.Header>
-      <View style={MainScreenStyle.body}>
+      <View style={{flex: 1, backgroundColor: theme.values.colors.background}}>
         <Portal>
           <Modal
             visible={open}
@@ -182,9 +187,10 @@ export default function Counters(props) {
               label="Title"
               value={title}
               placeholder="Enter your counter title"
+              placeholderTextColor={'#b5b5b5'}
               style={{
-                backgroundColor: '#4f5052',
-                color: theme.colors.text,
+                backgroundColor: theme.values.colors.tabBackground,
+                color: theme.values.colors.text,
                 padding: 7,
                 marginBottom: 10,
                 width: '100%',
@@ -192,14 +198,17 @@ export default function Counters(props) {
               onChangeText={text => setTitle(text)}
             />
             <Button
+              elevation={9}
               style={{
                 padding: 2,
-                backgroundColor: '#3b3838',
-                color: theme.colors.text,
+                backgroundColor: theme.values.colors.tabBackground,
+                color: theme.values.colors.text,
                 width: 200,
               }}
               onPress={createCounter}>
-              <Text style={{color: theme.colors.text}}>Create Counter</Text>
+              <Text style={{color: theme.values.colors.text}}>
+                Create Counter
+              </Text>
             </Button>
           </Modal>
         </Portal>
@@ -221,7 +230,7 @@ export default function Counters(props) {
                     })
                   }
                   style={{
-                    backgroundColor: '#595857',
+                    backgroundColor: theme.values.colors.sectionsBackground,
                     padding: 20,
                     width: deviceWidth - 50,
                     borderRadius: 10,
@@ -234,20 +243,35 @@ export default function Counters(props) {
                       alignItems: 'center',
                     }}>
                     <View>
-                      <Text style={{fontSize: 20, color: theme.colors.text}}>
+                      <Text
+                        style={{fontSize: 20, color: theme.values.colors.text}}>
                         {allCounters[counterId]['title'] ?? 'Counter'}
                       </Text>
-                      <Text style={{color: theme.colors.text}}>
+                      <Text style={{color: theme.values.colors.text}}>
                         Today's count:{' '}
                         {allCounters[counterId]['data'][todayDate] ?? 0}
                       </Text>
                     </View>
-                    <Icon color={theme.colors.text} source={'chevron-right'} size={30} />
+                    <Icon
+                      color={theme.values.colors.text}
+                      source={'chevron-right'}
+                      size={30}
+                    />
                   </View>
                 </TouchableOpacity>
               ))
             ) : (
-              <Text>No counters found. Please create one!</Text>
+              <Text
+                style={{
+                  alignSelf: 'center',
+                  height: deviceHeight - 150,
+                  textAlign: 'center',
+                  textAlignVertical: 'center',
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                }}>
+                No counters found. Please create one!
+              </Text>
             )}
           </View>
         </ScrollView>

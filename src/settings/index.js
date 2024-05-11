@@ -1,14 +1,21 @@
 import * as React from 'react';
-import {Appbar, Button, Divider, Switch, Text} from 'react-native-paper';
-import {View, Share} from 'react-native';
-import MainScreenStyle from '../Main/Style/MainScreenStyle';
+import {
+  Appbar,
+  Button,
+  Divider,
+  Icon,
+  Menu,
+  Switch,
+  Text,
+} from 'react-native-paper';
+import {View, Share, TouchableOpacity, Linking} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {useTheme} from 'react-native-paper';
+import {ThemeContext} from '../../theme';
 
 // import Share from 'react-native-share';
 
 const Settings = props => {
-  const theme = useTheme();
+  const {theme, setTheme} = React.useContext(ThemeContext);
 
   const [settings, setSettings] = React.useState({
     vibrate: true,
@@ -33,8 +40,8 @@ const Settings = props => {
 
   const Styles = {
     textStyle: {
-      fontSize: 19,
-      color: theme.colors.text,
+      fontSize: 16,
+      color: theme?.values?.colors.text,
     },
   };
 
@@ -49,57 +56,121 @@ const Settings = props => {
       console.error('Error sharing:', error.message);
     }
   };
+
+  const [visible, setVisible] = React.useState(false);
+
+  const openMenu = () => setVisible(true);
+
+  const closeMenu = () => setVisible(false);
+  const updateTheme = async ses => {
+    setTheme(ses);
+    setVisible(false);
+  };
+  console.log('theme', theme);
   return (
     <>
-      <Appbar.Header style={{backgroundColor: theme.colors.tabBackground}}>
+      <Appbar.Header
+        style={{backgroundColor: theme?.values?.colors.tabBackground}}>
         {/* <Appbar.BackAction onPress={() => props.navigation.goBack()} /> */}
-        <Appbar.Content color={theme.colors.text} title={'Settings'} />
+        <Appbar.Content color={theme?.values?.colors.text} title={'Settings'} />
       </Appbar.Header>
       <View
         style={{
-          backgroundColor: "#171717",
+          backgroundColor: theme.values.colors.background,
           flex: 1,
           padding: 10,
         }}>
-        <Text style={Styles.textStyle}>About Us</Text>
-        <Text style={{fontSize: 17, marginVertical: 10, color: '#c0c2c4'}}>
-          Habit Hive is your personal companion for cultivating positive habits
-          and achieving your goals. With intuitive tracking features and
-          motivational tools, our app empowers you to build lasting habits that
-          enhance your well-being. Join our supportive community and embark on a
-          journey of self-improvement today!
-        </Text>
-        <Divider />
+        <View
+          style={{
+            backgroundColor: theme.values.colors.sectionsBackground,
+            padding: 10,
+            borderRadius: 10,
+          }}>
+          <Text style={Styles.textStyle}>About Us</Text>
+          <Text style={{fontSize: 17, marginVertical: 10, color: '#c0c2c4'}}>
+            Skealm is your personal companion for cultivating positive habits
+            and achieving your goals. With intuitive tracking features and
+            motivational tools, our app empowers you to build lasting habits
+            that enhance your well-being. This app is developed combining tools
+            which I use daily and want to share with you all. Will keep
+            improving bit by bit. Thank you for your support!
+          </Text>
+        </View>
+
+        <Divider style={{marginVertical: 10}} />
         <Button
           style={{
-            backgroundColor: '#525252',
-            borderRadius: 3,
+            backgroundColor: theme.values.colors.sectionsBackground,
+            borderRadius: 10,
+
             marginVertical: 10,
-            width: 100,
-          }}>
+          }}
+          onPress={() => Linking.openURL("https://play.google.com/store/apps/details?id=habittracker.todolist.tickit.daily.planner")}
+          >
           <Text style={Styles.textStyle}>Rate Us</Text>
         </Button>
         <Button
           style={{
-            backgroundColor: '#525252',
-            borderRadius: 3,
+            backgroundColor: theme.values.colors.sectionsBackground,
+            borderRadius: 10,
+
             marginVertical: 10,
-            width: 100,
           }}
           onPress={shareAppLink}>
           <Text style={Styles.textStyle}>Share</Text>
         </Button>
         <View
           style={{
-            flexDirection: 'row',
             marginVertical: 5,
+            borderRadius: 10,
+            backgroundColor: theme.values.colors.sectionsBackground,
+            padding: 10,
             justifyContent: 'space-between',
           }}>
-          <Text style={Styles.textStyle}>Vibrate on Touch</Text>
-          <Switch
-            value={settings.vibrate}
-            onValueChange={() => onToggleSwitch('vibrate')}
-          />
+          <View
+            style={{
+              flexDirection: 'row',
+              marginVertical: 5,
+              justifyContent: 'space-between',
+            }}>
+            <Text style={Styles.textStyle}>Vibrate on Touch</Text>
+            <Switch
+              value={settings.vibrate}
+              onValueChange={() => onToggleSwitch('vibrate')}
+            />
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              marginVertical: 5,
+              justifyContent: 'space-between',
+            }}>
+            <Text style={Styles.textStyle}>Change theme</Text>
+            <Menu
+              visible={visible}
+              contentStyle={{
+                backgroundColor: theme.values.colors.tabBackground,
+              }}
+              onDismiss={closeMenu}
+              anchor={
+                <TouchableOpacity
+                  style={{flexDirection: 'row', alignItems: 'center'}}
+                  onPress={openMenu}>
+                  <Text style={Styles.textStyle}>
+                    {theme.name[0].toUpperCase() +
+                      theme.name.slice(1, theme.name.length)}
+                  </Text>
+                  <Icon source="chevron-right" color={'#000'} size={30} />
+                </TouchableOpacity>
+              }>
+              <Menu.Item
+                titleStyle={{color: theme.values.colors.text}}
+                onPress={() => updateTheme('dark')}
+                title="Dark"
+              />
+              <Menu.Item    titleStyle={{color: theme.values.colors.text}} onPress={() => updateTheme('light')} title="Light" />
+            </Menu>
+          </View>
         </View>
       </View>
     </>

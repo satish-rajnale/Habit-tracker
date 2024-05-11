@@ -1,5 +1,5 @@
-import React, {useEffect} from 'react';
-import {View, Text, Image, TouchableOpacity} from 'react-native';
+import React, {useContext, useEffect} from 'react';
+import {View, Text, Image, TouchableOpacity, ScrollView} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LoaderScreen from '../Components/LoaderScreen';
 import MainScreenStyle from './Style/MainScreenStyle';
@@ -7,7 +7,9 @@ import {useFocusEffect} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/FontAwesome6';
 import InterstitialAdContainer from '../Ads/InterStitialAd';
 import MyWidget from './Appwidget';
-import {useTheme} from 'react-native-paper';
+import {ThemeContext} from '../../theme';
+import {Appbar} from 'react-native-paper';
+import BannerAdContainer from '../Ads/BannerAd';
 
 const myButton = (
   <Icon.Button
@@ -19,7 +21,7 @@ const myButton = (
 );
 
 export default function MainScreen(props) {
-  const theme = useTheme();
+  const {theme} = useContext(ThemeContext);
 
   const [state, setState] = React.useState({
     allTracks: [],
@@ -38,7 +40,49 @@ export default function MainScreen(props) {
   );
   const getData = async () => {
     try {
-      const allTracks = await AsyncStorage.getItem('allTracks');
+      let allTracks = await AsyncStorage.getItem('allTracks');
+      if (!allTracks) {
+        const tracks = [
+          {
+            donePercent: 0,
+            icon_color: '#1cbfff',
+            icon_name: 'glass-water',
+            id: 9,
+            markedDates: [],
+            selectedPlan: 'Everyday',
+            title: 'Drink water',
+          },
+          {
+            donePercent: 0,
+            icon_color: '#44ff48',
+            icon_name: 'book-bookmark',
+            id: 11,
+            markedDates: [],
+            selectedPlan: 'Everyday',
+            title: 'Read 2 hours',
+          },
+          {
+            donePercent: 0,
+            icon_color: '#ff6996',
+            icon_name: 'person-running',
+            id: 410.85250813612237,
+            markedDates: [],
+            selectedPlan: 'Everyday',
+            title: 'Run 10 km',
+          },
+          {
+            donePercent: 0,
+            icon_color: '#15f0ff',
+            icon_name: 'person-swimming',
+            id: 513.4966731940531,
+            markedDates: [],
+            selectedPlan: 'Only weekdays',
+            title: 'Swim 30 min',
+          },
+        ];
+        allTracks = JSON.stringify(tracks);
+        await AsyncStorage.setItem('allTracks', JSON.stringify(tracks));
+      }
       let allTracksParse = JSON.parse(allTracks);
       if (allTracksParse && allTracksParse.length > 0) {
         let item = allTracksParse.pop();
@@ -87,10 +131,15 @@ export default function MainScreen(props) {
         returnTracks.push(
           <TouchableOpacity
             key={item.id}
+            style={{marginHorizontal: 10}}
             onPress={() => {
               goToTrack(item.id);
             }}>
-            <View style={MainScreenStyle.trackBlock}>
+            <View
+              style={{
+                ...MainScreenStyle.trackBlock,
+                backgroundColor: theme.values.colors.sectionsBackground,
+              }}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -99,7 +148,7 @@ export default function MainScreen(props) {
                 }}>
                 <Icon
                   name={item.icon_name ?? 'circle'}
-                  color="#3b5998"
+                  color={item.icon_color ?? theme.values.colors.highlight}
                   size={30}
                   onPress={() => {}}></Icon>
                 <View
@@ -108,7 +157,11 @@ export default function MainScreen(props) {
                     marginLeft: 15,
                     alignItems: 'center',
                   }}>
-                  <Text style={MainScreenStyle.trackBlockTitle}>
+                  <Text
+                    style={{
+                      ...MainScreenStyle.trackBlockTitle,
+                      color: theme.values.colors.text,
+                    }}>
                     {item.title}
                   </Text>
                   <Text
@@ -119,10 +172,11 @@ export default function MainScreen(props) {
               </View>
 
               <View>
-                <Image
-                  source={require('../../assets/arrow.png')}
-                  style={MainScreenStyle.trackArrow}
-                />
+                <Icon
+                  name={'chevron-right'}
+                  color={theme.values.colors.text}
+                  size={20}
+                  onPress={() => {}}></Icon>
               </View>
             </View>
           </TouchableOpacity>,
@@ -131,10 +185,17 @@ export default function MainScreen(props) {
     } else {
       returnTracks.push(
         <View key={'empty'} style={MainScreenStyle.emptyTextBlock}>
-          <Text style={MainScreenStyle.emptyText}>
+          <Text style={{fontSize: 20, color: theme.values.colors.text}}>
             You haven't had any tracks yet.
           </Text>
-          <Text style={MainScreenStyle.emptyText}>Add one to start.</Text>
+          <Text
+            style={{
+              fontSize: 20,
+              fontWeight: 'bold',
+              color: theme.values.colors.text,
+            }}>
+            Add one to start.
+          </Text>
         </View>,
       );
     }
@@ -148,19 +209,37 @@ export default function MainScreen(props) {
     return (
       <View
         style={{
-          ...MainScreenStyle.body,
-          backgroundColor: theme.colors.background,
+          flex: 1,
+          backgroundColor: theme.values.colors.background,
         }}>
-        {/* <AppHeader navigation={props.navigation} /> */}
+        <Appbar.Header style={{backgroundColor: theme.values.colors.highlight}}>
+          <Appbar.Content
+            titleStyle={{fontSize: 18, color: '#fff'}}
+            color={theme.values.colors.text}
+            title={' Stay on track with your Tracker'}
+          />
+
+          <TouchableOpacity
+            style={MainScreenStyle.addButton}
+            onPress={() => props.navigation.navigate('AddTracker')}>
+            <Image
+              source={require('../../assets/plus.png')}
+              style={MainScreenStyle.addButtonText}
+            />
+          </TouchableOpacity>
+        </Appbar.Header>
         <View style={{...MainScreenStyle.container, marginTop: 20}}>
-          <View style={{...MainScreenStyle.subtitle, paddingHorizontal: 20}}>
-            <View style={{flex: 1}}>
-              <Text style={MainScreenStyle.subtitleText}>
-                Stay on track with your Tracker
-              </Text>
-            </View>
+          {/* <View style={{...MainScreenStyle.subtitle, paddingHorizontal: 10}}>
+            <Text
+              style={{
+                fontSize: 16,
+                color: theme.values.colors.text,
+                width: '100%',
+              }}>
+              Stay on track with your Tracker
+            </Text>
             <View style={{flex: 1, alignItems: 'flex-end'}}>
-              <TouchableOpacity
+            <TouchableOpacity
                 style={MainScreenStyle.addButton}
                 onPress={() => props.navigation.navigate('AddTracker')}>
                 <Image
@@ -169,10 +248,13 @@ export default function MainScreen(props) {
                 />
               </TouchableOpacity>
             </View>
-          </View>
+          </View> */}
           <MyWidget />
           <InterstitialAdContainer />
-          {tracksBlocks()}
+          <ScrollView>{tracksBlocks()}</ScrollView>
+          <View style={{position: 'absolute', bottom: 0}}>
+            <BannerAdContainer />
+          </View>
         </View>
       </View>
     );

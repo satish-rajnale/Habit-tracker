@@ -11,12 +11,10 @@ import MainScreen from './src/Main/MainScreen';
 import TrackerScreen from './src/Trackify/TrackerScreen';
 import AddTracker from './src/Trackify/AddTracker';
 import EditTracker from './src/Trackify/EditTracker';
-import NavigationService from './src/route/NavigationService';
-import AppRoutingStack from './src/route/AppRoutingStack';
-
+import * as SplashScreen from 'expo-splash-screen';
 const Stack = createStackNavigator();
 // const AppContainer = createNativeStackNavigator();
-import React, {useState} from 'react';
+import React, {useState, useContext} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -39,38 +37,22 @@ import {PaperProvider} from 'react-native-paper';
 import UpdateCounter from './src/counter/UpdateCounter';
 import mobileAds from 'react-native-google-mobile-ads';
 import CounterHistory from './src/counter/CounterHistory';
-import Settings from './src/settings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {DefaultTheme, ThemeProvider} from 'react-native-paper';
-const LightTheme = {
-  ...DefaultTheme,
-  dark: false,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: '#007bff',
-    background: '#fff',
-    text: '#000',
-  },
-};
+// import {DefaultTheme, ThemeProvider} from 'react-native-paper';
+import {ThemeProvider, ThemeContext} from './theme';
 
-
-const DarkTheme = {
-  ...DefaultTheme,
-  dark: true,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: '#ffc107',
-    tabBackground: "#2e2d2d",
-    background: '#000',
-    text: '#fff',
-  },
-};
 mobileAds()
   .initialize()
   .then(adapterStatuses => {
     // Initialization complete!
   });
+SplashScreen.preventAutoHideAsync();
+StatusBar.setBackgroundColor('#000');
+setTimeout(async () => {
+  await SplashScreen.hideAsync();
+}, 1500); // Wait for 5 seconds (adjust as needed)
 function App() {
+  const {theme, setTheme} = useContext(ThemeContext);
   const mobileDefaultTheme = useColorScheme() === 'dark';
   const [isDarkMode, setIsDarkMode] = useState(mobileDefaultTheme);
   const backgroundStyle = {
@@ -83,17 +65,14 @@ function App() {
         savedSettings = {vibrate: true};
         await AsyncStorage.setItem('settings', JSON.stringify(savedSettings));
       }
-      let themeApplied: any = await AsyncStorage.getItem('theme');
-      if (themeApplied) {
-        setIsDarkMode(themeApplied == 'dark');
-      }
     }
     loadSettings();
   }, []);
+  console.log(theme);
 
   return (
     <PaperProvider>
-      <ThemeProvider theme={isDarkMode ? DarkTheme : LightTheme}>
+      <ThemeProvider>
         <NavigationContainer>
           <Stack.Navigator
             initialRouteName="BottomStack"

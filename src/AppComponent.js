@@ -1,7 +1,5 @@
 import React, {Component} from 'react';
-import AddTrackerStyle from "./Trackify/Style/AddTrackerStyle";
-import {Text, TouchableOpacity, View} from "react-native";
-
+i
 export default class AppComponent extends Component {
     static navigationOptions = {
         header: null,

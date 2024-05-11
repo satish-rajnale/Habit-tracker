@@ -1,11 +1,18 @@
 import {ScrollView, StyleSheet, View} from 'react-native';
-import {Text, Divider, SegmentedButtons, useTheme} from 'react-native-paper';
-import {useEffect, useState} from 'react';
+import {
+  Text,
+  Divider,
+  SegmentedButtons,
+  Appbar,
+  Menu,
+} from 'react-native-paper';
+import {useContext, useEffect, useState} from 'react';
 import TodoItem from './TodoItem';
 import TodoForm from './TodoForm';
 import uuid from 'react-native-uuid';
-import MainScreenStyle from '../Main/Style/MainScreenStyle';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {ThemeContext} from '../../theme';
+import React from 'react';
 const initialTodos = [];
 
 const FILTER_MAP = {
@@ -15,9 +22,10 @@ const FILTER_MAP = {
 };
 
 const TodoList = () => {
-  const theme = useTheme();
+  const {theme} = useContext(ThemeContext);
   const [todos, setTodos] = useState(initialTodos);
   const [filter, setFilter] = useState('Active');
+  const [activeSort, setActiveSort] = useState('completion');
 
   const removeTodo = id => {
     setTodos(prevTodos => {
@@ -27,9 +35,33 @@ const TodoList = () => {
 
   useEffect(() => {
     async function loadTodos() {
-      const storedTodos = await AsyncStorage.getItem('todos');
+      let sort_method = 'completion';
+      let settings = await AsyncStorage.getItem('settings');
+      if (settings) {
+        settings = JSON.parse(settings);
+        if (settings['sort_method']) {
+          sort_method = settings['sort_method'];
+          setActiveSort(settings['sort_method']);
+        }
+      }
+      let storedTodos = await AsyncStorage.getItem('todos');
       if (storedTodos) {
-        setTodos(JSON.parse(storedTodos));
+        storedTodos = JSON.parse(storedTodos);
+
+        if (sort_method == 'completion') {
+          const completedTodos = storedTodos.filter(i => i.completed == true);
+          const uncompletedTodos =
+            storedTodos.filter(i => i.completed != true) ?? [];
+          storedTodos = uncompletedTodos.concat(completedTodos);
+        } else {
+          const completedTodos = storedTodos.sort(
+            (a, b) => b.created_at - a.created_at,
+          );
+
+          storedTodos = completedTodos;
+        }
+
+        setTodos(storedTodos);
       }
     }
     loadTodos();
@@ -41,6 +73,7 @@ const TodoList = () => {
       {
         text: text,
         id: uuid.v4(),
+        created_at: new Date(),
         completed: false,
       },
     ];
@@ -48,16 +81,16 @@ const TodoList = () => {
     await AsyncStorage.setItem('todos', JSON.stringify(newList));
   };
 
-  const toggleTodo = id => {
-    setTodos(prevTodos => {
-      return prevTodos.map(todo => {
-        if (todo.id === id) {
-          return {...todo, completed: !todo.completed};
-        } else {
-          return todo;
-        }
-      });
+  const toggleTodo = async id => {
+    const updatetodos = todos.map(todo => {
+      if (todo.id === id) {
+        return {...todo, completed: !todo.completed};
+      } else {
+        return todo;
+      }
     });
+    setTodos(updatetodos);
+    await AsyncStorage.setItem('todos', JSON.stringify(updatetodos));
   };
 
   const taskList = todos
@@ -70,25 +103,104 @@ const TodoList = () => {
         toggle={toggleTodo}
       />
     ));
-
   const buttonStyles = {
-    checkedColor: 'red',
-    uncheckedColor: "white"
+    checkedColor: theme.values.colors.highlight,
+    uncheckedColor: theme.values.colors.text,
+  };
+  const [visible, setVisible] = React.useState(false);
+  const openMenu = () => setVisible(true);
+  const closeMenu = () => setVisible(false);
+
+  const sortItems = sortmethod => {
+    if (sortmethod == 'completion') {
+      const completedTodos = todos.filter(i => i.completed == true);
+      const uncompletedTodos = todos.filter(i => i.completed != true) ?? [];
+      const newlist = uncompletedTodos.concat(completedTodos);
+
+      setTodos(newlist);
+    } else {
+      const completedTodos = todos.sort(
+        (a, b) => new Date(b.created_at) - new Date(a.created_at),
+      );
+      console.log(completedTodos);
+      setTodos(completedTodos);
+    }
   };
 
+  const changeSort = async sortmethod => {
+    let settings = await AsyncStorage.getItem('settings');
+    if (settings) {
+      settings = JSON.parse(settings);
+      settings['sort_method'] = sortmethod;
+      await AsyncStorage.setItem('settings', JSON.stringify(settings));
+      setActiveSort(sortmethod);
+      sortItems(sortmethod);
+    }
+    closeMenu();
+  };
+
+  const removeCompleted = async () => {
+    const filteredTodos = todos.filter(i => !i.completed);
+    await AsyncStorage.setItem('todos', JSON.stringify(filteredTodos));
+    setTodos(filteredTodos);
+    closeMenu();
+  };
   return (
-    <View style={MainScreenStyle.onlyBody}>
-      <Text style={{...styles.heading, color: theme.colors.text}}>
-        what's on the docket for today?
-      </Text>
-      <TodoForm addTodo={addTodo} />
+    <View style={{backgroundColor: theme.values.colors.background, flex: 1}}>
+      <Appbar.Header style={styles.heading}>
+        <Appbar.Content
+          titleStyle={{fontSize: 17, color: '#fff'}}
+          title={"what's on the docket for today?"}
+          color={theme.values.colors.text}
+        />
+
+        <Menu
+          visible={visible}
+          contentStyle={{
+            backgroundColor: theme.values.colors.tabBackground,
+            color: theme.values.colors.text,
+          }}
+          style={{
+            backgroundColor: theme.values.colors.tabBackground,
+            color: theme.values.colors.text,
+          }}
+          onDismiss={closeMenu}
+          anchor={
+            <Appbar.Action
+              color={'#fff'}
+              icon="dots-vertical"
+              onPress={openMenu}
+            />
+          }>
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={() => {
+              changeSort('date');
+            }}
+            title="Sort by latest"
+          />
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={() => {
+              changeSort('completion');
+            }}
+            title="Sort by incomplete"
+          />
+          <Menu.Item
+            titleStyle={{color: theme.values.colors.text}}
+            onPress={removeCompleted}
+            title="Remove completed"
+          />
+        </Menu>
+      </Appbar.Header>
+      <TodoForm addTodo={addTodo} theme={theme} />
       {todos.length !== 0 ? (
         <ScrollView style={{marginTop: 10}}>{taskList}</ScrollView>
       ) : (
-        <ScrollView style={{paddingTop: 50}}>
+        <ScrollView style={{paddingTop: 150}}>
           <Text
             variant="titleLarge"
-            style={{textAlign: 'center', color: theme.colors.text}}>
+            style={{textAlign: 'center', color: theme.values.colors.text}}>
             your list is empty
           </Text>
         </ScrollView>
@@ -101,13 +213,14 @@ const TodoList = () => {
           textColor="red"
           theme={{
             colors: {
-              secondaryContainer: '#236e2d',
+              secondaryContainer: '#dfc2fc',
             },
           }}
           buttons={[
             {
               value: 'All',
               label: 'All',
+
               ...buttonStyles,
             },
             {
@@ -129,12 +242,10 @@ const TodoList = () => {
 
 const styles = StyleSheet.create({
   heading: {
-    marginBottom: 10,
-    paddingTop: 10,
-    paddingBottom: 10,
-    paddingHorizontal: 15,
-    fontSize: 20,
-    backgroundColor: '#eb5e28',
+    alignItems: 'center',
+    fontSize: 16,
+    height: 55,
+    backgroundColor: '#7b03fc',
   },
   bottomBtns: {
     justifyContent: 'center',

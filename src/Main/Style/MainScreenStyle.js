@@ -31,7 +31,7 @@ const MainScreenStyle = StyleSheet.create({
     color: '#fff',
   },
   addButton: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#7b03fc',
     width: 55,
     height: 55,
     borderRadius: 15,

@@ -1,5 +1,5 @@
 {
-  "name": "habit-buddy",
+  "name": "skealm",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -16,7 +16,7 @@
     "date-fns": "^3.6.0",
     "expo": "~50.0.17",
     "expo-asset": "~9.0.2",
-    "expo-file-system": "~16.0.9",
+    "expo-splash-screen": "~0.26.5",
     "expo-status-bar": "~1.11.1",
     "react": "18.2.0",
     "react-native": "0.73.6",
@@ -33,7 +33,8 @@
     "react-native-sound": "^0.11.2",
     "react-native-swipe-list-view": "^3.2.9",
     "react-native-uuid": "^2.0.2",
-    "react-native-vector-icons": "^10.0.3"
+    "react-native-vector-icons": "^10.0.3",
+    "react-native-wheel-color-picker": "^1.3.1"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",

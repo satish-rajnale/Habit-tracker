@@ -4,12 +4,13 @@
     "slug": "Skealm",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/file.png",
+    "icon": "./assets/birdicon.png",
     "userInterfaceStyle": "light",
+    "jsEngine": "hermes",
     "splash": {
-      "image": "./assets/skealm-high-resolution-logo.png",
+      "image": "./assets/skealm-splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000"
+      "backgroundColor": "#fff"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
@@ -18,7 +19,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/file.png",
+        "foregroundImage": "./assets/birdicon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.skealm"
