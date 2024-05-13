@@ -42,6 +42,7 @@ export default function TrackerScreen(props) {
       percentByMonth: {},
       markedDates: [],
     },
+    activeMonth: new Date().getMonth() + 1,
     trackId: 0,
     loading: true,
   });
@@ -181,14 +182,14 @@ export default function TrackerScreen(props) {
     countMarkedDays,
     countDays,
   ) => {
-    console.log(
-      'selecting day, ',
-      day,
-      disableClick,
-      alert,
-      countMarkedDays,
-      countDays,
-    );
+    // console.log(
+    //   'selecting day, ',
+    //   day,
+    //   disableClick,
+    //   alert,
+    //   countMarkedDays,
+    //   countDays,
+    // );
     if (alert === true) {
       Alert.alert(
         'Warning',
@@ -235,17 +236,18 @@ export default function TrackerScreen(props) {
   const percentTextOutput = () => {
     let textStyle;
     let hundredPercentStyle;
-
-    if (state.track.donePercent > 60 && state.track.donePercent <= 100) {
+    console.log('state.activeMonth', state.activeMonth);
+    const currPercent = state.track?.percentByMonth?.[state.activeMonth] ?? 0;
+    if (currPercent > 60 && currPercent <= 100) {
       textStyle = MainScreenStyle.greenStyle;
     }
-    if (state.track.donePercent <= 60 && state.track.donePercent > 20) {
+    if (currPercent <= 60 && currPercent > 20) {
       textStyle = MainScreenStyle.yellowStyle;
     }
-    if (state.track.donePercent <= 20) {
+    if (currPercent <= 20) {
       textStyle = MainScreenStyle.redStyle;
     }
-    if (state.track.donePercent === 100) {
+    if (currPercent === 100) {
       hundredPercentStyle = {color: '#2ecc71'};
     } else {
       hundredPercentStyle = {color: '#9e9ea1'};
@@ -254,11 +256,11 @@ export default function TrackerScreen(props) {
 
     return (
       <View style={TrackerScreenStyle.percentBlock}>
-        {state.track.donePercent === 100 ? (
+        {currPercent === 100 ? (
           <Text></Text>
         ) : (
           <Text style={[TrackerScreenStyle.percentText, textStyle]}>
-            {state.track.donePercent}%
+            {currPercent}%
           </Text>
         )}
         <Text style={[TrackerScreenStyle.percentText, hundredPercentStyle]}>
@@ -286,6 +288,7 @@ export default function TrackerScreen(props) {
         track.percentByMonth = {};
       }
       track.percentByMonth[month] = donePercent;
+      track.activeMonth = month;
       setState({...state, track: track});
       setPercentage();
     },
@@ -311,26 +314,25 @@ export default function TrackerScreen(props) {
     let backgroundGradient;
     let cornerRadius = {};
 
-    function recalculatePercent() {
-      // countDaysFunc(countDays ?? 1, countMarkedDays);
-    }
-    // setInterval(() => {
-    //   countDaysFunc(countDays ?? 1, countMarkedDays);
-    // }, 1000);
+    const currPercent = state.track?.percentByMonth?.[state?.activeMonth] ?? 0;
 
-    if (state.track.donePercent > 60 && state.track.donePercent <= 100) {
+    if (currPercent > 60 && currPercent <= 100) {
       backgroundGradient = '#2ecc71';
     }
-    if (state.track.donePercent <= 60 && state.track.donePercent > 20) {
+    if (currPercent <= 60 && currPercent > 20) {
       backgroundGradient = '#f0c30f';
     }
-    if (state.track.donePercent <= 20) {
+    if (currPercent <= 20) {
       backgroundGradient = '#e34b3b';
     }
-    if (state.track.donePercent === 100 || state.track.donePercent === 0) {
+    if (currPercent === 100 || currPercent === 0) {
       cornerRadius = {borderRadius: 5};
     }
 
+    // console.log(
+    //   '>>>>>>>>>>>>>>>>>>>>',data.getMonth() + 1,
+    //   (state.track?.percentByMonth?.[data.getMonth() + 1] ?? 0) + '%',
+    // );
     if (state.loading === true) {
       return <LoaderScreen text="Loading..." />;
     } else {
@@ -386,16 +388,19 @@ export default function TrackerScreen(props) {
                   onMonthChange={date => {
                     countDays = 0;
                     countMarkedDays = 0;
-                    setState(prevState => ({
-                      ...prevState,
-                      donePercent:
-                        prevState.track?.percentByMonth?.[date.month] ?? 0,
-                      track: {
-                        ...prevState.track,
-                        donePercent:
-                          prevState.track?.percentByMonth?.[date.month] ?? 0,
-                      },
-                    }));
+                    setState(prevState => {
+                      console.log('date.month', date.month);
+                      return {
+                        ...prevState,
+                        activeMonth: date.month,
+                        track: {
+                          ...prevState.track,
+
+                          donePercent:
+                            prevState.track?.percentByMonth?.[date.month] ?? 0,
+                        },
+                      };
+                    });
                   }}
                   // markedDates={{
                   //   '2024-04-15': {marked: true, dotColor: '#50cebb'},
@@ -406,11 +411,6 @@ export default function TrackerScreen(props) {
                   //   '2012-05-24': {color: '#70d7c7', textColor: 'white'},
                   //   '2012-05-25': {endingDay: true, color: '#50cebb', textColor: 'white'}
                   // }}
-                  onVisibleMonthsChange={() => {
-                    setTimeout(() => {
-                      recalculatePercent();
-                    }, 2000);
-                  }}
                   dayComponent={({date, calendarState}) => {
                     let disabled = isWeekend(date.timestamp);
                     let marked = state.track.markedDates.includes(
@@ -563,6 +563,7 @@ export default function TrackerScreen(props) {
                   </Text>
                 </TouchableOpacity>
               </View>
+
               <View style={TrackerScreenStyle.progressBlock}>
                 <Text style={TrackerScreenStyle.progressText}>Progress</Text>
                 <View style={{flexDirection: 'row'}}>
@@ -571,7 +572,9 @@ export default function TrackerScreen(props) {
                       TrackerScreenStyle.gradientBlock,
                       cornerRadius,
                       {
-                        width: state.track.donePercent + '%',
+                        width:
+                          (state.track?.percentByMonth?.[state?.activeMonth] ??
+                            0) + '%',
                         backgroundColor: backgroundGradient,
                         borderBottomLeftRadius: 5,
                         borderTopLeftRadius: 5,
@@ -583,7 +586,11 @@ export default function TrackerScreen(props) {
                       TrackerScreenStyle.gradientBlock,
                       cornerRadius,
                       {
-                        width: 100 - state.track.donePercent + '%',
+                        width:
+                          100 -
+                          (state.track?.percentByMonth?.[state?.activeMonth] ??
+                            0) +
+                          '%',
                         backgroundColor: '#eeeeef',
                         borderBottomRightRadius: 5,
                         borderTopRightRadius: 5,

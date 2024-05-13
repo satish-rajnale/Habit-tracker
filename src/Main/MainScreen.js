@@ -1,5 +1,12 @@
-import React, {useContext, useEffect} from 'react';
-import {View, Text, Image, TouchableOpacity, ScrollView} from 'react-native';
+import React, {useContext, useEffect, useState} from 'react';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+  Animated,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LoaderScreen from '../Components/LoaderScreen';
 import MainScreenStyle from './Style/MainScreenStyle';
@@ -10,6 +17,7 @@ import MyWidget from './Appwidget';
 import {ThemeContext} from '../../theme';
 import {Appbar} from 'react-native-paper';
 import BannerAdContainer from '../Ads/BannerAd';
+import StatsAnimation from './StatsAnimation';
 
 const myButton = (
   <Icon.Button
@@ -22,12 +30,14 @@ const myButton = (
 
 export default function MainScreen(props) {
   const {theme} = useContext(ThemeContext);
-
   const [state, setState] = React.useState({
     allTracks: [],
     loading: true,
     focusListener: null,
   });
+  const [showAnimation, setShowAnimation] = React.useState(false);
+  const [opacity, setOpacity] = React.useState(1);
+  const fadeAnimation =  useState(new Animated.Value(1))[0];
 
   useEffect(() => {
     getData();
@@ -114,17 +124,19 @@ export default function MainScreen(props) {
   };
   const tracksBlocks = () => {
     let returnTracks = [];
-
+    const date = new Date();
     if (state.allTracks != null && state.allTracks.length) {
       state.allTracks.forEach(item => {
+        const currPercent = item?.percentByMonth?.[date.getMonth() + 1] ?? 0;
+        console.log('track items', date.getMonth() + 1, item);
         let styleForItem;
-        if (item.donePercent > 60 && item.donePercent <= 100) {
+        if (currPercent > 60 && currPercent <= 100) {
           styleForItem = MainScreenStyle.greenStyle;
         }
-        if (item.donePercent <= 60 && item.donePercent > 20) {
+        if (currPercent <= 60 && currPercent > 20) {
           styleForItem = MainScreenStyle.yellowStyle;
         }
-        if (item.donePercent <= 20) {
+        if (currPercent <= 20) {
           styleForItem = MainScreenStyle.redStyle;
         }
 
@@ -166,7 +178,7 @@ export default function MainScreen(props) {
                   </Text>
                   <Text
                     style={[MainScreenStyle.trackBlockPercent, styleForItem]}>
-                    {item.donePercent}%
+                    {currPercent}%
                   </Text>
                 </View>
               </View>
@@ -212,9 +224,10 @@ export default function MainScreen(props) {
           flex: 1,
           backgroundColor: theme.values.colors.background,
         }}>
-        <Appbar.Header style={{backgroundColor: theme.values.colors.highlight}}>
+        <Appbar.Header
+          style={{backgroundColor: theme.values.colors.tabBackground}}>
           <Appbar.Content
-            titleStyle={{fontSize: 18, color: '#fff'}}
+            titleStyle={{fontSize: 18, color: theme.values.colors.text}}
             color={theme.values.colors.text}
             title={' Stay on track with your Tracker'}
           />
@@ -250,11 +263,17 @@ export default function MainScreen(props) {
             </View>
           </View> */}
           <MyWidget />
-          <InterstitialAdContainer />
+          {/* <InterstitialAdContainer /> */}
           <ScrollView>{tracksBlocks()}</ScrollView>
           <View style={{position: 'absolute', bottom: 0}}>
             <BannerAdContainer />
           </View>
+
+          {/* {showAnimation && (
+            <Animated.View style={{opacity: fadeAnimation}}>
+              <StatsAnimation opacity={opacity} />
+            </Animated.View>
+          )} */}
         </View>
       </View>
     );

@@ -19,7 +19,7 @@ const DarkTheme = {
     tabBackground: '#2e2d2d',
     sectionsBackground: '#525252',
 
-    background: '#000',
+    background: '#262526',
     text: '#fff',
     highlight: '#7b03fc',
   },

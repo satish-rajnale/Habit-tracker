@@ -5,7 +5,7 @@ import {BannerAdSize, BannerAd} from 'react-native-google-mobile-ads';
 const BannerAdContainer = () => {
   return (
     <View style={{width: '100%'}}>
-      <BannerAd
+      {/* <BannerAd
         requestOptions={{
           testDevices: [], // Empty array to disable test mode
         }}
@@ -13,7 +13,7 @@ const BannerAdContainer = () => {
         size={BannerAdSize.FULL_BANNER}
         onAdLoaded={() => console.log('Ad loaded')}
         // onAdFailedToLoad={error => console.error(error)}
-      />
+      /> */}
     </View>
   );
 };

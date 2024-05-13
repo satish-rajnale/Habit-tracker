@@ -11,7 +11,7 @@ import MainScreenStyle from './Main/Style/MainScreenStyle';
 import Settings from './settings';
 import TodoList from './Todo/TodoList';
 import {ThemeContext} from '../theme';
-
+import Reports from './Reports/index';
 const Tab = createBottomTabNavigator();
 
 const NotificationsRoute = () => (
@@ -158,6 +158,16 @@ const BottomStack = props => {
           tabBarLabel: 'Todo',
           tabBarIcon: ({color, size}) => {
             return <Icon name="pencil" size={size} color={color} />;
+          },
+        }}
+      />
+      <Tab.Screen
+        name="Reports"
+        component={Reports}
+        options={{
+          tabBarLabel: 'Reports',
+          tabBarIcon: ({color, size}) => {
+            return <Icon name="chart-pie" size={size} color={color} />;
           },
         }}
       />
