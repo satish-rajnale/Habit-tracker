@@ -16,11 +16,13 @@ import {
   Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Asset} from 'expo-asset';
 
 // import AppComponent from '../AppComponent';
 import {Calendar} from 'react-native-calendars';
 import {LocaleConfig} from 'react-native-calendars';
 import {isWeekend} from 'date-fns';
+import Sound from 'react-native-sound';
 
 import LoaderScreen from '../Components/LoaderScreen';
 // import objToQueryString from '../functions/objToQueryString';
@@ -99,6 +101,45 @@ export default function TrackerScreen(props) {
     }, [props]),
   );
 
+  const [sound, setSound] = React.useState(null);
+  useEffect(() => {
+    const loadSoundFile = async () => {
+      try {
+        const asset = Asset.fromModule(
+          require('../../assets/tada.mp3'),
+        );
+        await asset.downloadAsync();
+        const inSound = new Sound(asset.uri, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            console.log('Failed to load the sound', error);
+            return;
+          }
+          // Loaded successfully
+          console.log('Sound loaded successfully');
+        });
+        setSound(inSound);
+        console.log('Sound file loaded successfully');
+      } catch (error) {
+        console.log('Failed to load sound file', error);
+      }
+    };
+
+    loadSoundFile();
+    return () => {
+      // Cleanup code if needed
+    };
+  }, []);
+
+  const playSound = () => {
+    // Play the sound
+    sound.play(success => {
+      if (success) {
+        console.log('Sound played successfully');
+      } else {
+        console.log('Failed to play the sound');
+      }
+    });
+  };
   // useFocusEffect(
   //   React.useCallback(() => {
   //     setState({...state, loading: true});
@@ -322,6 +363,7 @@ export default function TrackerScreen(props) {
       if (donePercent == 100) {
         setShowAnimation(true);
         fadeAnimation.setValue(1);
+        playSound();
         Animated.timing(fadeAnimation, {
           toValue: 0,
           duration: 2000, // Adjust the duration as needed
