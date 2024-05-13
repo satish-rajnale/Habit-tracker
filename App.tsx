@@ -10,7 +10,6 @@ import {createStackNavigator} from '@react-navigation/stack';
 import MainScreen from './src/Main/MainScreen';
 import TrackerScreen from './src/Trackify/TrackerScreen';
 import AddTracker from './src/Trackify/AddTracker';
-import EditTracker from './src/Trackify/EditTracker';
 import * as SplashScreen from 'expo-splash-screen';
 const Stack = createStackNavigator();
 // const AppContainer = createNativeStackNavigator();
@@ -93,7 +92,6 @@ function App() {
             <Stack.Screen name="TrackerScreen" component={TrackerScreen} />
             <Stack.Screen name="AddTracker" component={AddTracker} />
             <Stack.Screen name="UpdateCounter" component={UpdateCounter} />
-            <Stack.Screen name="EditTracker" component={EditTracker} />
             <Stack.Screen name="CounterHistory" component={CounterHistory} />
             {/* <Stack.Screen name="Settings" component={Settings} /> */}
             {/* 

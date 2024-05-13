@@ -7,6 +7,7 @@ import {
   Alert,
   TextInput,
   FlatList,
+  Dimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -23,7 +24,8 @@ import Icon from 'react-native-vector-icons/FontAwesome6';
 import {Appbar, Modal, Portal} from 'react-native-paper';
 import {ThemeContext} from '../../theme';
 import CustomColorPicker from './CustomColorPicker';
-
+const deviceHeight = Dimensions.get('window').height;
+const deviceWidth = Dimensions.get('window').width;
 export default function AddTracker(props) {
   const {theme} = useContext(ThemeContext);
   const [state, setState] = React.useState({
@@ -113,6 +115,7 @@ export default function AddTracker(props) {
       const updatedTracks = tracks.map(i => {
         if (i.id == state.trackId) {
           i = state.track;
+          console.log('updating track', i);
         }
         return i;
       });
@@ -353,87 +356,94 @@ export default function AddTracker(props) {
               onDismiss={hideModal}
               contentContainerStyle={containerStyle}>
               <ScrollView contentContainerStyle={{alignItems: 'center'}}>
-                <FlatList
-                  data={[
-                    'check',
-                    'glass-water',
-                    'dumbbell',
-                    'envelope',
-                    'utensils',
-                    'anchor',
-                    'apple-whole',
-                    'arrow-trend-up',
-                    'arrows-to-dot',
-                    'atom',
-                    'award',
-                    'bahai',
-                    'basketball',
-                    'bed',
-                    'bolt',
-                    'bone',
-                    'book-bookmark',
-                    'bowl-food',
-                    'brain',
-                    'broom',
-                    'bullseye',
-                    'burger',
-                    'calendar-check',
-                    'camera',
-                    'cart-shopping',
-                    'crown',
-                    'dharmachakra',
-                    'fire',
-                    'folder-closed',
-                    'gem',
-                    'guitar',
-                    'headphones',
-                    'heart',
-                    'indian-rupee-sign',
-                    'mug-hot',
-                    'om',
-                    'palette',
-                    'person-swimming',
-                    'person-running',
-                    'dog',
-                    'prescription-bottle-medical',
-                    'yin-yang',
-                    'window-maximize',
-                    'volleyball',
-                    'video',
-                  ]}
-                  numColumns={5}
-                  renderItem={({item, index}) => {
-                    return (
-                      <TouchableOpacity
-                        style={{
-                          backgroundColor:
-                            state.track.icon_name == item
-                              ? theme.values.colors.highlight
-                              : theme.values.colors.tabBackground,
-                          padding: 5,
-                          margin: 5,
-                          width: 45,
-                          height: 45,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          borderRadius: 5,
-                        }}
-                        key={item + index}
-                        onPress={() =>
-                          setState({
-                            ...state,
-                            track: {...state.track, icon_name: item},
-                          })
-                        }>
-                        <Icon
-                          name={item}
-                          color={theme.values.colors.text}
-                          size={30}
-                        />
-                      </TouchableOpacity>
-                    );
-                  }}
-                />
+                <ScrollView
+                  contentContainerStyle={{
+                    alignItems: 'center',
+                    height: deviceHeight / 3,
+                  }}>
+                  <FlatList
+                    data={[
+                      'check',
+                      'glass-water',
+                      'dumbbell',
+                      'envelope',
+                      'utensils',
+                      'anchor',
+                      'apple-whole',
+                      'arrow-trend-up',
+                      'arrows-to-dot',
+                      'atom',
+                      'award',
+                      'bahai',
+                      'basketball',
+                      'bed',
+                      'bolt',
+                      'bone',
+                      'book-bookmark',
+                      'bowl-food',
+                      'brain',
+                      'broom',
+                      'bullseye',
+                      'burger',
+                      'calendar-check',
+                      'camera',
+                      'cart-shopping',
+                      'crown',
+                      'dharmachakra',
+                      'fire',
+                      'folder-closed',
+                      'gem',
+                      'guitar',
+                      'headphones',
+                      'heart',
+                      'indian-rupee-sign',
+                      'mug-hot',
+                      'om',
+                      'palette',
+                      'person-swimming',
+                      'person-running',
+                      'dog',
+                      'prescription-bottle-medical',
+                      'yin-yang',
+                      'window-maximize',
+                      'volleyball',
+                      'video',
+                    ]}
+                    numColumns={5}
+                    renderItem={({item, index}) => {
+                      return (
+                        <TouchableOpacity
+                          style={{
+                            backgroundColor:
+                              state.track.icon_name == item
+                                ? theme.values.colors.highlight
+                                : theme.values.colors.tabBackground,
+                            padding: 5,
+                            margin: 5,
+                            width: 45,
+                            height: 45,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: 5,
+                          }}
+                          key={item + index}
+                          onPress={() =>
+                            setState({
+                              ...state,
+                              track: {...state.track, icon_name: item},
+                            })
+                          }>
+                          <Icon
+                            name={item}
+                            color={theme.values.colors.text}
+                            size={30}
+                          />
+                        </TouchableOpacity>
+                      );
+                    }}
+                  />
+                </ScrollView>
+
                 <CustomColorPicker
                   onColorChange={val => {
                     console.log('color', val);

@@ -45,7 +45,6 @@ const MainScreenStyle = StyleSheet.create({
   },
   trackBlock: {
     backgroundColor: '#282829',
-    width: '100%',
     height: 75,
     borderRadius: 15,
     marginBottom: 25,

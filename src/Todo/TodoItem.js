@@ -1,14 +1,7 @@
 import {useContext, useRef, useState} from 'react';
 import {Checkbox, Icon, Divider} from 'react-native-paper';
 import {SwipeRow} from 'react-native-swipe-list-view';
-import {
-
-  StyleSheet,
-  Text,
-  View,
-  Animated,
-  Dimensions,
-} from 'react-native';
+import {StyleSheet, Text, View, Animated, Dimensions} from 'react-native';
 import {ThemeContext} from '../../theme';
 
 const TodoItem = ({todo, remove, toggle}) => {
@@ -102,6 +95,7 @@ const TodoItem = ({todo, remove, toggle}) => {
       <View></View>
       <View>
         <Checkbox.Item
+          rippleColor={theme.values.colors.highlight}
           label={todo.text}
           status={todo.completed ? 'checked' : 'unchecked'}
           onPress={toggleTodo}

@@ -3,7 +3,7 @@ import React, {useContext, useState} from 'react';
 import TrackCHart from './chart';
 import BannerAdContainer from '../Ads/BannerAd';
 import {ThemeContext} from '../../theme';
-import StatsAnimation from '../Main/StatsAnimation';
+import StatsAnimation from '../Animations/StatsAnimation';
 import { useFocusEffect } from '@react-navigation/native';
 
 const Reports = props => {
@@ -16,7 +16,7 @@ const Reports = props => {
       setShowAnimation(true);
       fadeAnimation.setValue(1);
       Animated.timing(fadeAnimation, {
-        toValue: 0,
+        toValue: 0.2,
         duration: 1000, // Adjust the duration as needed
         useNativeDriver: true,
       }).start(() => {

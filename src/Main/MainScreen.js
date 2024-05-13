@@ -17,7 +17,6 @@ import MyWidget from './Appwidget';
 import {ThemeContext} from '../../theme';
 import {Appbar} from 'react-native-paper';
 import BannerAdContainer from '../Ads/BannerAd';
-import StatsAnimation from './StatsAnimation';
 
 const myButton = (
   <Icon.Button
@@ -37,7 +36,7 @@ export default function MainScreen(props) {
   });
   const [showAnimation, setShowAnimation] = React.useState(false);
   const [opacity, setOpacity] = React.useState(1);
-  const fadeAnimation =  useState(new Animated.Value(1))[0];
+  const fadeAnimation = useState(new Animated.Value(1))[0];
 
   useEffect(() => {
     getData();
@@ -157,6 +156,7 @@ export default function MainScreen(props) {
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  width: '85%',
                 }}>
                 <Icon
                   name={item.icon_name ?? 'circle'}
@@ -173,6 +173,7 @@ export default function MainScreen(props) {
                     style={{
                       ...MainScreenStyle.trackBlockTitle,
                       color: theme.values.colors.text,
+                      width: '82%',
                     }}>
                     {item.title}
                   </Text>
@@ -241,8 +242,9 @@ export default function MainScreen(props) {
             />
           </TouchableOpacity>
         </Appbar.Header>
-        <View style={{...MainScreenStyle.container, marginTop: 20}}>
-          {/* <View style={{...MainScreenStyle.subtitle, paddingHorizontal: 10}}>
+        <ScrollView>
+          <View style={{...MainScreenStyle.container, paddingVertical: 20}}>
+            {/* <View style={{...MainScreenStyle.subtitle, paddingHorizontal: 10}}>
             <Text
               style={{
                 fontSize: 16,
@@ -262,18 +264,13 @@ export default function MainScreen(props) {
               </TouchableOpacity>
             </View>
           </View> */}
-          <MyWidget />
-          {/* <InterstitialAdContainer /> */}
-          <ScrollView>{tracksBlocks()}</ScrollView>
-          <View style={{position: 'absolute', bottom: 0}}>
-            <BannerAdContainer />
+            <MyWidget />
+            {/* <InterstitialAdContainer /> */}
+            {tracksBlocks()}
           </View>
-
-          {/* {showAnimation && (
-            <Animated.View style={{opacity: fadeAnimation}}>
-              <StatsAnimation opacity={opacity} />
-            </Animated.View>
-          )} */}
+        </ScrollView>
+        <View style={{position: 'absolute', bottom: 0}}>
+          <BannerAdContainer />
         </View>
       </View>
     );

@@ -12,17 +12,17 @@ const CustomColorPicker = ({onColorChange}) => {
     disc: '',
   });
   return (
-    <View style={{height: 300, marginBottom: 10}}>
+    <View style={{height: 300}}>
       <ColorPicker
-      
         color={state.currentColor}
         swatchesOnly={state.swatchesOnly}
         onColorChange={onColorChange}
         // onColorChangeComplete={this.onColorChangeComplete}
         thumbSize={40}
         sliderSize={40}
-        noSnap={true}
+        noSnap={false}
         row={false}
+        // sliderHidden
         // swatchesLast={state.swatchesLast}
         swatches={false}
         // discrete={state.disc}

@@ -29,6 +29,9 @@ import TrackerScreenStyle from '../Trackify/Style/TrackerScreenStyle';
 import {ifIphoneX} from 'react-native-iphone-x-helper';
 import {ThemeContext} from '../../theme';
 import {Appbar} from 'react-native-paper';
+import {Animated} from 'react-native';
+import CongratsAnimation from '../Animations/Congrats';
+import {useFocusEffect} from '@react-navigation/native';
 
 export default function TrackerScreen(props) {
   const {theme} = useContext(ThemeContext);
@@ -47,29 +50,54 @@ export default function TrackerScreen(props) {
     loading: true,
   });
 
-  useEffect(() => {
-    // setState({...state, loading: true});
-    console.log('hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeS');
-    getData();
-    LocaleConfig.locales['fr'] = {
-      monthNames: [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December',
-      ],
-      dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
-      dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
-    };
-  }, []);
+  const [showAnimation, setShowAnimation] = React.useState(false);
+  const [animationDone, setAnimationDOne] = React.useState(false);
+  const fadeAnimation = React.useState(new Animated.Value(1))[0];
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (!animationDone) {
+  //       setShowAnimation(true);
+  //       fadeAnimation.setValue(1);
+  //       Animated.timing(fadeAnimation, {
+  //         toValue: 0,
+  //         duration: 2000, // Adjust the duration as needed
+  //         useNativeDriver: true,
+  //       }).start(({finished}) => {
+  //         if (finished) {
+  //           setAnimationDOne(true);
+  //           setShowAnimation(false);
+  //         }
+  //       });
+  //     }
+  //   }, [props, animationDone]),
+  // );
+
+  useFocusEffect(
+    React.useCallback(() => {
+      // setState({...state, loading: true});
+      console.log('hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeS');
+      getData();
+      LocaleConfig.locales['fr'] = {
+        monthNames: [
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December',
+        ],
+        dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+        dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+      };
+    }, [props]),
+  );
 
   // useFocusEffect(
   //   React.useCallback(() => {
@@ -291,6 +319,19 @@ export default function TrackerScreen(props) {
       track.activeMonth = month;
       setState({...state, track: track});
       setPercentage();
+      if (donePercent == 100) {
+        setShowAnimation(true);
+        fadeAnimation.setValue(1);
+        Animated.timing(fadeAnimation, {
+          toValue: 0,
+          duration: 2000, // Adjust the duration as needed
+          useNativeDriver: true,
+        }).start(({finished}) => {
+          if (finished) {
+            setShowAnimation(false);
+          }
+        });
+      }
     },
     [state],
   );
@@ -341,12 +382,12 @@ export default function TrackerScreen(props) {
           <Appbar.Header
             style={{backgroundColor: theme.values.colors.tabBackground}}>
             <Appbar.BackAction
-              style={{position: 'absolute'}}
+              // style={{position: 'absolute'}}
               color={theme.values.colors.text}
               onPress={() => props.navigation.goBack()}
             />
             <Appbar.Content
-              titleStyle={{alignSelf: 'center'}}
+              // titleStyle={{alignSelf: 'center'}}
               color={theme.values.colors.text}
               title={state.track.title}
             />
@@ -601,6 +642,12 @@ export default function TrackerScreen(props) {
                 {percentTextOutput()}
               </View>
             </ScrollView>
+            {showAnimation && (
+              <Animated.View
+                style={{opacity: fadeAnimation, zIndex: 100, height: '100%'}}>
+                <CongratsAnimation />
+              </Animated.View>
+            )}
             <SafeAreaView style={{marginBottom: ifIphoneX(10, 25)}}>
               <View style={{width: '100%', paddingHorizontal: 20}}>
                 <TouchableOpacity

@@ -1,4 +1,4 @@
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {Animated, Dimensions, ScrollView, StyleSheet, View} from 'react-native';
 import {
   Text,
   Divider,
@@ -13,16 +13,41 @@ import uuid from 'react-native-uuid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {ThemeContext} from '../../theme';
 import React from 'react';
+import {useFocusEffect} from '@react-navigation/native';
+import TodoAnimation from '../Animations/TodoAnimation';
 const initialTodos = [];
-
+const deviceHeight = Dimensions.get('window').height;
+const deviceWidth = Dimensions.get('window').width;
 const FILTER_MAP = {
   All: () => true,
   Active: todo => !todo.completed,
   Completed: todo => todo.completed,
 };
 
-const TodoList = () => {
+const TodoList = props => {
   const {theme} = useContext(ThemeContext);
+  const [showAnimation, setShowAnimation] = React.useState(false);
+  const [animationDone, setAnimationDOne] = React.useState(false);
+  const fadeAnimation = useState(new Animated.Value(1))[0];
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!animationDone) {
+        setShowAnimation(true);
+        fadeAnimation.setValue(1);
+        Animated.timing(fadeAnimation, {
+          toValue: 0.2,
+          duration: 2000, // Adjust the duration as needed
+          useNativeDriver: true,
+        }).start(({finished}) => {
+          if (finished) {
+            setAnimationDOne(true);
+            setShowAnimation(false);
+          }
+        });
+      }
+    }, [props, animationDone]),
+  );
   const [todos, setTodos] = useState(initialTodos);
   const [filter, setFilter] = useState('Active');
   const [activeSort, setActiveSort] = useState('completion');
@@ -194,6 +219,7 @@ const TodoList = () => {
         </Menu>
       </Appbar.Header>
       <TodoForm addTodo={addTodo} theme={theme} />
+
       {todos.length !== 0 ? (
         <ScrollView style={{marginTop: 10}}>{taskList}</ScrollView>
       ) : (
@@ -205,7 +231,17 @@ const TodoList = () => {
           </Text>
         </ScrollView>
       )}
+      {showAnimation && (
+        <Animated.View
+          style={{
+            opacity: fadeAnimation,
+            marginTop: -deviceHeight / 1.8,
+          }}>
+          <TodoAnimation />
+        </Animated.View>
+      )}
       <Divider horizontalInset={true} />
+
       <View style={styles.bottomBtns}>
         <SegmentedButtons
           value={filter}
