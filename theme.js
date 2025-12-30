@@ -3,11 +3,11 @@ import {useColorScheme} from 'react-native';
 const LightTheme = {
   dark: false,
   colors: {
-    primary: '#007bff',
-    background: '#e2e1e3',
-    tabBackground: '#fff',
-    sectionsBackground: '#fff',
-    text: '#000',
+    primary: '#8950f2',
+    background: '#F8F9FA',
+    tabBackground: '#FFFFFF',
+    sectionsBackground: '#FFFFFF',
+    text: '#1A1A1A',
     highlight: '#8950f2',
   },
 };
@@ -15,13 +15,12 @@ const LightTheme = {
 const DarkTheme = {
   dark: true,
   colors: {
-    primary: '#ffc107',
-    tabBackground: '#2e2d2d',
-    sectionsBackground: '#525252',
-
-    background: '#262526',
-    text: '#fff',
-    highlight: '#7b03fc',
+    primary: '#8950f2',
+    tabBackground: '#1A1A1A',
+    sectionsBackground: '#2D2D2D',
+    background: '#121212',
+    text: '#FFFFFF',
+    highlight: '#8950f2',
   },
 };
 const ThemeContext = createContext({

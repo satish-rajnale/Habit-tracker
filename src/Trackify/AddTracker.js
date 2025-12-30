@@ -258,14 +258,24 @@ export default function AddTracker(props) {
         <Appbar.Header
           style={{backgroundColor: theme.values.colors.tabBackground}}>
           <Appbar.BackAction
-            style={{position: 'absolute'}}
             color={theme.values.colors.text}
             onPress={() => props.navigation.goBack()}
           />
           <Appbar.Content
-            titleStyle={{alignSelf: 'center'}}
+            titleStyle={{fontSize: 18, fontWeight: 'bold'}}
             color={theme.values.colors.text}
-            title={'Your habit'}
+            title={state.trackId ? 'Edit Habit' : 'New Habit'}
+          />
+          <Appbar.Action
+            icon="check"
+            color={theme.values.colors.highlight}
+            onPress={() => {
+              if (state.trackId) {
+                saveTrack();
+              } else {
+                addTrack();
+              }
+            }}
           />
         </Appbar.Header>
         <View
@@ -291,22 +301,33 @@ export default function AddTracker(props) {
               <Text style={TrackerScreenStyle.trackTitleText}>Your habit</Text>
             </View>
           </SafeAreaView> */}
-          <ScrollView style={AddTrackerStyle.block}>
-            {/* keyboardShouldPersistTaps='always' */}
-            <View style={{marginBottom: 30}}>
+          <ScrollView 
+            style={AddTrackerStyle.block}
+            contentContainerStyle={{padding: 20}}>
+            {/* Icon Selection */}
+            <View style={{marginBottom: 30, alignItems: 'center'}}>
               <TouchableOpacity
                 style={{
-                  backgroundColor: theme.values.colors.sectionsBackground,
+                  width: 120,
+                  height: 120,
+                  backgroundColor: state.track.icon_color 
+                    ? `${state.track.icon_color}20` 
+                    : theme.values.colors.sectionsBackground,
+                  borderRadius: 24,
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   marginBottom: 20,
-                  alignSelf: 'center',
-                  padding: 10,
-                  borderRadius: 10,
+                  shadowColor: '#000',
+                  shadowOffset: {width: 0, height: 4},
+                  shadowOpacity: 0.1,
+                  shadowRadius: 8,
+                  elevation: 4,
                 }}
                 onPress={() => setOpen(true)}>
                 <Icon
-                  name={state.track.icon_name ?? 'icons'}
+                  name={state.track.icon_name ?? 'circle'}
                   color={state.track.icon_color ?? theme.values.colors.text}
-                  size={40}
+                  size={50}
                 />
               </TouchableOpacity>
               <TextInput
@@ -314,8 +335,12 @@ export default function AddTracker(props) {
                   ...AddTrackerStyle.inputTrackTitle,
                   backgroundColor: theme.values.colors.sectionsBackground,
                   color: theme.values.colors.text,
+                  borderRadius: 12,
+                  padding: 16,
+                  fontSize: 18,
+                  fontWeight: '600',
                 }}
-                placeholder={'Track Name'}
+                placeholder={'Habit Name'}
                 placeholderTextColor={'#9c9b9a'}
                 value={state.track.title}
                 onChangeText={text => {
@@ -325,29 +350,54 @@ export default function AddTracker(props) {
                 }}
               />
             </View>
-            <View>
+
+            {/* Color Theme Selector */}
+            <View style={{marginBottom: 30}}>
               <Text
                 style={{
-                  ...AddTrackerStyle.textPlan,
+                  fontSize: 16,
+                  fontWeight: '600',
                   color: theme.values.colors.text,
+                  marginBottom: 16,
                 }}>
-                Select your plan
+                Color Theme
+              </Text>
+              <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 12}}>
+                {['#8950f2', '#2ecc71', '#f0c30f', '#A8E6CF', '#E8D5FF', '#FFB6C1', '#FFE66D', '#95E1D3', '#1a5f3f'].map((color) => (
+                  <TouchableOpacity
+                    key={color}
+                    style={{
+                      width: 50,
+                      height: 50,
+                      borderRadius: 25,
+                      backgroundColor: color,
+                      borderWidth: state.track.icon_color === color ? 3 : 0,
+                      borderColor: theme.values.colors.highlight,
+                    }}
+                    onPress={() => {
+                      setState({
+                        ...state,
+                        track: {...state.track, icon_color: color},
+                      });
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
+
+            {/* Frequency Selection */}
+            <View style={{marginBottom: 30}}>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: '600',
+                  color: theme.values.colors.text,
+                  marginBottom: 16,
+                }}>
+                Frequency
               </Text>
               {planOptions()}
             </View>
-            <TouchableOpacity
-              style={TrackerScreenStyle.addTrackButton}
-              onPress={() => {
-                if (state.trackId) {
-                  saveTrack();
-                } else {
-                  addTrack();
-                }
-              }}>
-              <Text style={TrackerScreenStyle.actionButtonText}>
-                {state.trackId ? 'Save track' : 'Make your best'}
-              </Text>
-            </TouchableOpacity>
           </ScrollView>
 
           <Portal>

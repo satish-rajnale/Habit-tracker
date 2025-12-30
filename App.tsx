@@ -13,7 +13,7 @@ import AddTracker from './src/Trackify/AddTracker';
 import * as SplashScreen from 'expo-splash-screen';
 const Stack = createStackNavigator();
 // const AppContainer = createNativeStackNavigator();
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useEffect} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -39,6 +39,8 @@ import CounterHistory from './src/counter/CounterHistory';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import {DefaultTheme, ThemeProvider} from 'react-native-paper';
 import {ThemeProvider, ThemeContext} from './theme';
+import WelcomeScreen from './src/Onboarding/WelcomeScreen';
+import HabitSelectionScreen from './src/Onboarding/HabitSelectionScreen';
 
 mobileAds()
   .initialize()
@@ -51,12 +53,14 @@ setTimeout(async () => {
   await SplashScreen.hideAsync();
 }, 1500); // Wait for 5 seconds (adjust as needed)
 function App() {
-  const {theme, setTheme} = useContext(ThemeContext);
   const mobileDefaultTheme = useColorScheme() === 'dark';
   const [isDarkMode, setIsDarkMode] = useState(mobileDefaultTheme);
+  const [isOnboardingComplete, setIsOnboardingComplete] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const backgroundStyle = {
     backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
   };
+  
   React.useEffect(() => {
     async function loadSettings() {
       let savedSettings: any = await AsyncStorage.getItem('settings');
@@ -64,53 +68,39 @@ function App() {
         savedSettings = {vibrate: true};
         await AsyncStorage.setItem('settings', JSON.stringify(savedSettings));
       }
+      
+      // Check onboarding status
+      const onboardingStatus = await AsyncStorage.getItem('onboardingCompleted');
+      setIsOnboardingComplete(onboardingStatus === 'true');
+      setIsLoading(false);
     }
     loadSettings();
   }, []);
-  console.log(theme);
+
+  if (isLoading) {
+    return null; // Or a loading screen
+  }
 
   return (
     <PaperProvider>
       <ThemeProvider>
         <NavigationContainer>
           <Stack.Navigator
-            initialRouteName="BottomStack"
+            initialRouteName={isOnboardingComplete ? "BottomStack" : "Welcome"}
             screenOptions={{
               headerShown: false,
-              // headerMode: 'screen',
-              // headerTintColor: 'white',
-              // headerStyle: {backgroundColor: 'tomato'},
             }}>
+            <Stack.Screen name="Welcome" component={WelcomeScreen} />
+            <Stack.Screen name="HabitSelection" component={HabitSelectionScreen} />
             <Stack.Screen
               name="BottomStack"
               component={BottomStack}
-              // options={{
-              //   title: 'Awesome app',
-              // }}
             />
             <Stack.Screen name="MainScreen" component={MainScreen} />
             <Stack.Screen name="TrackerScreen" component={TrackerScreen} />
             <Stack.Screen name="AddTracker" component={AddTracker} />
             <Stack.Screen name="UpdateCounter" component={UpdateCounter} />
             <Stack.Screen name="CounterHistory" component={CounterHistory} />
-            {/* <Stack.Screen name="Settings" component={Settings} /> */}
-            {/* 
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={backgroundStyle}>
-        <NavigationContainer
-          ref={(navigatorRef: any) => {
-            NavigationService.setTopLevelNavigator(navigatorRef);
-          }}
-        >
-        <Header />
-        </NavigationContainer>
-      </ScrollView>
-    </SafeAreaView> */}
           </Stack.Navigator>
         </NavigationContainer>
       </ThemeProvider>

@@ -34,6 +34,7 @@ import {Appbar} from 'react-native-paper';
 import {Animated} from 'react-native';
 import CongratsAnimation from '../Animations/Congrats';
 import {useFocusEffect} from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/FontAwesome6';
 
 export default function TrackerScreen(props) {
   const {theme} = useContext(ThemeContext);
@@ -302,6 +303,30 @@ export default function TrackerScreen(props) {
     }
   };
 
+  const calculateStreak = () => {
+    if (!state.track.markedDates || state.track.markedDates.length === 0) {
+      return 0;
+    }
+    const sortedDates = [...state.track.markedDates].sort();
+    let streak = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    for (let i = 0; i < sortedDates.length; i++) {
+      const date = new Date(sortedDates[sortedDates.length - 1 - i]);
+      date.setHours(0, 0, 0, 0);
+      const diffTime = today - date;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays === i) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  };
+
   const percentTextOutput = () => {
     let textStyle;
     let hundredPercentStyle;
@@ -436,10 +461,56 @@ export default function TrackerScreen(props) {
           </Appbar.Header>
           <View style={TrackerScreenStyle.bodyTrack}>
             <ScrollView style={{flexDirection: 'column'}}>
+              {/* Streak Section */}
+              <View
+                style={{
+                  backgroundColor: theme.values.colors.sectionsBackground,
+                  borderRadius: 20,
+                  padding: 20,
+                  margin: 20,
+                  marginBottom: 10,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}>
+                <View style={{flex: 1}}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      color: theme.values.colors.text,
+                      opacity: 0.7,
+                      marginBottom: 8,
+                    }}>
+                    Streak
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 32,
+                      fontWeight: 'bold',
+                      color: '#8950f2',
+                      marginBottom: 4,
+                    }}>
+                    {calculateStreak()} days
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      color: theme.values.colors.text,
+                      opacity: 0.7,
+                    }}>
+                    Your longest streak
+                  </Text>
+                </View>
+                <View>
+                  <Icon name="fire" size={40} color="#FF6B6B" />
+                </View>
+              </View>
+
               <View
                 style={{
                   ...TrackerScreenStyle.monthContainer,
                   backgroundColor: theme.values.colors.background,
+                  marginHorizontal: 20,
                 }}>
                 <Calendar
                   style={{

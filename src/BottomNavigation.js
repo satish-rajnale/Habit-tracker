@@ -12,6 +12,7 @@ import Settings from './settings';
 import TodoList from './Todo/TodoList';
 import {ThemeContext} from '../theme';
 import Reports from './Reports/index';
+import TodayScreen from './Today/TodayScreen';
 const Tab = createBottomTabNavigator();
 
 const NotificationsRoute = () => (
@@ -134,30 +135,19 @@ const BottomStack = props => {
         component={MainScreen}
         options={{
           tabBarActiveTintColor: 'red',
-          tabBarLabel: 'Habits',
-
+          tabBarLabel: 'Home',
           tabBarIcon: ({color, size}) => {
-            return <Icon name="heart-outline" size={size} color={color} />;
+            return <Icon name="home" size={size} color={color} />;
           },
         }}
       />
       <Tab.Screen
-        name="Counters"
-        component={Counters}
+        name="Today"
+        component={TodayScreen}
         options={{
-          tabBarLabel: 'Counters',
+          tabBarLabel: 'Today',
           tabBarIcon: ({color, size}) => {
-            return <Icon name="timer-outline" size={size} color={color} />;
-          },
-        }}
-      />
-      <Tab.Screen
-        name="Todo"
-        component={TodoList}
-        options={{
-          tabBarLabel: 'Todo',
-          tabBarIcon: ({color, size}) => {
-            return <Icon name="pencil" size={size} color={color} />;
+            return <Icon name="calendar-today" size={size} color={color} />;
           },
         }}
       />
@@ -165,9 +155,9 @@ const BottomStack = props => {
         name="Reports"
         component={Reports}
         options={{
-          tabBarLabel: 'Reports',
+          tabBarLabel: 'Stats',
           tabBarIcon: ({color, size}) => {
-            return <Icon name="chart-pie" size={size} color={color} />;
+            return <Icon name="chart-bar" size={size} color={color} />;
           },
         }}
       />
